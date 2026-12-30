@@ -27,35 +27,54 @@ public class AdminDatabaseController {
 
     @GetMapping("/stats")
     public ResponseEntity<Map<String, Object>> getDatabaseStats() {
-        List<Map<String, Object>> tables = jdbcTemplate.queryForList(
-                "SELECT TABLE_NAME AS tableName, " +
-                "COALESCE(TABLE_ROWS, 0) AS rowCount, " +
-                "ROUND((COALESCE(DATA_LENGTH, 0) + COALESCE(INDEX_LENGTH, 0)) / 1024, 2) AS sizeKb " +
-                "FROM information_schema.TABLES " +
-                "WHERE TABLE_SCHEMA = DATABASE() " +
-                "ORDER BY (COALESCE(DATA_LENGTH, 0) + COALESCE(INDEX_LENGTH, 0)) DESC"
-        );
+        List<Map<String, Object>> tables = new ArrayList<>();
+        try {
+            List<Map<String, Object>> raw = jdbcTemplate.queryForList(
+                    "SELECT TABLE_NAME, " +
+                    "COALESCE(TABLE_ROWS, 0) AS ROW_CNT, " +
+                    "ROUND((COALESCE(DATA_LENGTH, 0) + COALESCE(INDEX_LENGTH, 0)) / 1024, 2) AS SIZE_KB " +
+                    "FROM information_schema.TABLES " +
+                    "WHERE TABLE_SCHEMA = DATABASE() " +
+                    "ORDER BY (COALESCE(DATA_LENGTH, 0) + COALESCE(INDEX_LENGTH, 0)) DESC, TABLE_NAME ASC"
+            );
+            for (Map<String, Object> r : raw) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("tableName", String.valueOf(r.get("TABLE_NAME")));
+                row.put("rowCount", r.get("ROW_CNT") != null ? ((Number) r.get("ROW_CNT")).longValue() : 0L);
+                row.put("sizeKb", r.get("SIZE_KB") != null ? ((Number) r.get("SIZE_KB")).doubleValue() : 0.0);
+                tables.add(row);
+            }
+        } catch (Exception e) {
+            for (String tbl : BACKUP_TABLES) {
+                long cnt = safeCount(tbl);
+                tables.add(Map.of("tableName", tbl, "rowCount", cnt, "sizeKb", 0.0));
+            }
+        }
 
         double totalKb = tables.stream()
                 .mapToDouble(t -> t.get("sizeKb") != null ? ((Number) t.get("sizeKb")).doubleValue() : 0.0)
                 .sum();
-
-        Long auditCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM audit_logs", Long.class);
-        Long notifCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM notifications", Long.class);
-        Long adminNotifCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM admin_notifications", Long.class);
-        Long cartCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM carts", Long.class);
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("totalSizeKb", Math.round(totalKb * 100.0) / 100.0);
         result.put("tableCount", tables.size());
         result.put("tables", tables);
         result.put("cleanableCounts", Map.of(
-                "auditLogs", auditCount != null ? auditCount : 0,
-                "notifications", notifCount != null ? notifCount : 0,
-                "adminNotifications", adminNotifCount != null ? adminNotifCount : 0,
-                "carts", cartCount != null ? cartCount : 0
+                "auditLogs", safeCount("audit_logs"),
+                "notifications", safeCount("notifications"),
+                "adminNotifications", safeCount("admin_notifications"),
+                "carts", safeCount("carts")
         ));
         return ResponseEntity.ok(result);
+    }
+
+    private long safeCount(String table) {
+        try {
+            Long cnt = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM " + table, Long.class);
+            return cnt != null ? cnt : 0L;
+        } catch (Exception e) {
+            return 0L;
+        }
     }
 
     @PostMapping("/cleanup")
