@@ -1,0 +1,65 @@
+VehicleCategory,Manufacturer,Model,FuelType,YearFrom,YearTo,CompatibleSKUs
+Two-Wheeler,Honda,Activa 6G / 125,Petrol,2018,2026,EXD-BK-XLTZ4; AMR-BK-5LB
+Two-Wheeler,Honda,Dio / Shine,Petrol,2016,2026,EXD-BK-XLTZ4
+Two-Wheeler,Honda,Unicorn,Petrol,2016,2026,AMR-BK-5LB
+Two-Wheeler,Bajaj,Pulsar 150 / NS160,Petrol,2016,2026,AMR-BK-5LB; EXD-BK-XLTZ4
+Two-Wheeler,Bajaj,Platina / CT110,Petrol,2016,2026,EXD-BK-XLTZ4
+Two-Wheeler,Bajaj,Dominar 400,Petrol,2017,2026,EXD-BK-XLTZ9
+Two-Wheeler,Hero,Splendor Plus / HF Deluxe,Petrol,2016,2026,EXD-BK-XLTZ4
+Two-Wheeler,Hero,Xpulse 200,Petrol,2019,2026,AMR-BK-5LB
+Two-Wheeler,TVS,Jupiter / Ntorq 125,Petrol,2017,2026,EXD-BK-XLTZ4
+Two-Wheeler,TVS,Apache RTR 160 / 200,Petrol,2016,2026,AMR-BK-5LB
+Two-Wheeler,Royal Enfield,Classic 350 / Meteor,Petrol,2016,2026,EXD-BK-XLTZ9; AMR-BK-5LB
+Two-Wheeler,Royal Enfield,Himalayan / Bullet 350,Petrol,2017,2026,EXD-BK-XLTZ9
+Two-Wheeler,Yamaha,FZ-S / R15 V4,Petrol,2018,2026,AMR-BK-5LB
+Two-Wheeler,Suzuki,Access 125 / Burgman,Petrol,2017,2026,EXD-BK-XLTZ4
+Two-Wheeler,KTM,Duke 200 / 390,Petrol,2017,2026,EXD-BK-XLTZ9
+Three-Wheeler,Bajaj,RE Compact 4S Auto,CNG,2016,2026,EXD-CR-35L; AMR-CR-42B20L
+Three-Wheeler,Bajaj,Maxima Z / Cargo,Diesel,2017,2026,EXD-CR-DIN44
+Three-Wheeler,Piaggio,Ape City Plus,CNG,2016,2026,EXD-CR-35L
+Three-Wheeler,Piaggio,Ape Xtra LDX,Diesel,2016,2026,EXD-CR-DIN44
+Three-Wheeler,Mahindra,Alfa Passenger / Load,Diesel,2016,2026,EXD-CR-DIN44
+Three-Wheeler,TVS,King Deluxe / Duramax,CNG,2017,2026,EXD-CR-35L
+Taxi & Fleet,Maruti Suzuki,Dzire Tour S,CNG,2017,2026,EXD-CR-35L; AMR-CR-42B20L
+Taxi & Fleet,Maruti Suzuki,WagonR Tour H3,CNG,2018,2026,EXD-CR-35L; AMR-CR-42B20L
+Taxi & Fleet,Maruti Suzuki,Ertiga Tour M,CNG,2019,2026,EXD-CR-DIN44
+Taxi & Fleet,Hyundai,Aura SX CNG Fleet,CNG,2020,2026,EXD-CR-35L
+Taxi & Fleet,Toyota,Etios Liva / Sedan Cab,Diesel,2015,2023,AMR-CR-DIN50; EXD-CR-DIN44
+Car,Maruti Suzuki,Swift / Dzire,Petrol,2016,2026,EXD-CR-35L; AMR-CR-42B20L
+Car,Maruti Suzuki,Baleno / Fronx,Petrol,2016,2026,AMR-CR-42B20L; EXD-CR-35L
+Car,Maruti Suzuki,WagonR / Alto K10,Petrol,2016,2026,EXD-CR-35L
+Car,Maruti Suzuki,Ertiga / Brezza,Petrol,2018,2026,EXD-CR-DIN44
+Car,Hyundai,i20,Petrol,2016,2026,AMR-CR-42B20L; EXD-CR-35L
+Car,Hyundai,Grand i10 Nios / Aura,Petrol,2019,2026,EXD-CR-35L
+Car,Hyundai,Verna,Petrol,2017,2026,EXD-CR-DIN44
+Car,Hyundai,Verna,Diesel,2017,2026,AMR-CR-DIN50
+Car,Tata,Tiago / Tigor,Petrol,2016,2026,EXD-CR-35L
+Car,Tata,Altroz / Punch,Petrol,2020,2026,AMR-CR-42B20L
+Car,Tata,Altroz,Diesel,2020,2026,AMR-CR-DIN50
+Car,Honda,City,Petrol,2016,2026,EXD-CR-DIN44
+Car,Honda,Amaze,Petrol,2016,2026,EXD-CR-35L
+Car,Kia,Sonet,Petrol,2020,2026,EXD-CR-DIN44
+Car,Toyota,Glanza,Petrol,2019,2026,AMR-CR-42B20L
+Car,Volkswagen,Polo / Virtus,Petrol,2016,2026,AMR-CR-DIN50
+Car,Skoda,Slavia / Rapid,Petrol,2016,2026,AMR-CR-DIN50
+Car,Renault,Kwid / Triber,Petrol,2017,2026,EXD-CR-35L
+SUV & MUV,Hyundai,Creta / Alcazar,Diesel,2016,2026,AMR-SUV-DIN65; EXD-SUV-DIN66
+SUV & MUV,Tata,Nexon / Harrier,Diesel,2018,2026,EXD-SUV-DIN66; AMR-SUV-DIN65
+SUV & MUV,Tata,Safari,Diesel,2021,2026,EXD-SUV-DIN66
+SUV & MUV,Mahindra,Scorpio-N / XUV700,Diesel,2021,2026,AMR-SUV-DIN65; AMR-SUV-DIN74
+SUV & MUV,Mahindra,Thar / Bolero Neo,Diesel,2018,2026,EXD-SUV-DIN66
+SUV & MUV,Kia,Seltos / Carens,Diesel,2019,2026,AMR-SUV-DIN65
+SUV & MUV,Toyota,Innova Crysta / Fortuner,Diesel,2016,2026,AMR-SUV-DIN74
+SUV & MUV,MG,Hector,Diesel,2019,2026,EXD-SUV-DIN66
+Commercial,Tata,Ace Gold / Intra V30,Diesel,2017,2026,EXD-COM-80
+Commercial,Tata,407,Diesel,2015,2026,AMR-COM-80
+Commercial,Tata,Prima / Signa Truck,Diesel,2016,2026,EXD-TRK-1500
+Commercial,Ashok Leyland,Dost,Diesel,2016,2026,AMR-COM-80
+Commercial,Ashok Leyland,Ecomet,Diesel,2016,2026,AMR-TRK-1500
+Commercial,Ashok Leyland,Viking / Captain,Diesel,2015,2026,EXD-TRK-1500
+Commercial,Mahindra,Bolero Pik-Up / Jeeto,Diesel,2016,2026,EXD-COM-80
+Commercial,Eicher,Pro 2049,Diesel,2018,2026,AMR-TRK-1500
+Tractor,Mahindra,Arjun / Yuvo 575,Diesel,2016,2026,EXD-TRC-90; AMR-TRC-90
+Tractor,Swaraj,744 FE / 855 FE,Diesel,2016,2026,EXD-TRC-90
+Tractor,John Deere,5050D / 5310,Diesel,2016,2026,AMR-TRC-90
+Tractor,Sonalika,DI 745 / DI 60,Diesel,2016,2026,AMR-TRC-90

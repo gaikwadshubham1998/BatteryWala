@@ -1,0 +1,22 @@
+# Dependencies & Build Outputs
+node_modules/
+frontend/node_modules/
+frontend/dist/
+backend/target/
+*.log
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+frontend/.env
+backend/.env
+
+# Local Uploads & OS Files
+uploads/
+backend/uploads/
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/

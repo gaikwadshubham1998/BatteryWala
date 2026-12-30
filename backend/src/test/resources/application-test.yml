@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:batterywala_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: test_jwt_secret_key_for_unit_and_integration_testing_minimum_64_bytes_long
+  admin:
+    init-email: admin@test.local
+    init-password: TestAdminPassword123!

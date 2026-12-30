@@ -1,0 +1,397 @@
+:root {
+  --bw-navy: #0B1F3A;
+  --bw-navy-light: #132D52;
+  --bw-navy-dark: #071529;
+  --bw-yellow: #FFD600;
+  --bw-yellow-hover: #E6C000;
+  --bw-bg: #FFFFFF;
+  --bw-bg-light: #F4F7FB;
+  --bw-text: #202938;
+  --bw-text-muted: #5A6577;
+  --bw-border: #E2E8F0;
+  --bw-success: #16A34A;
+  --bw-error: #DC2626;
+  --bw-radius: 12px;
+  --bw-radius-sm: 8px;
+  --bw-shadow: 0 4px 20px rgba(11, 31, 58, 0.06);
+  --bw-shadow-hover: 0 10px 28px rgba(11, 31, 58, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--bw-text);
+  background-color: var(--bw-bg);
+  margin: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-weight: 700;
+  color: var(--bw-navy);
+}
+
+/* Buttons */
+.btn-bw-primary {
+  background-color: var(--bw-navy);
+  color: #FFFFFF;
+  border: 1px solid var(--bw-navy);
+  font-weight: 600;
+  border-radius: var(--bw-radius-sm);
+  transition: all 0.2s ease;
+}
+
+.btn-bw-primary:hover, .btn-bw-primary:focus {
+  background-color: var(--bw-navy-light);
+  border-color: var(--bw-navy-light);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.btn-bw-accent {
+  background-color: var(--bw-yellow);
+  color: var(--bw-navy);
+  border: 1px solid var(--bw-yellow);
+  font-weight: 700;
+  border-radius: var(--bw-radius-sm);
+  transition: all 0.2s ease;
+}
+
+.btn-bw-accent:hover, .btn-bw-accent:focus {
+  background-color: var(--bw-yellow-hover);
+  border-color: var(--bw-yellow-hover);
+  color: var(--bw-navy);
+  transform: translateY(-1px);
+}
+
+.btn-bw-outline {
+  background-color: transparent;
+  color: var(--bw-navy);
+  border: 1.5px solid var(--bw-navy);
+  font-weight: 600;
+  border-radius: var(--bw-radius-sm);
+  transition: all 0.2s ease;
+}
+
+.btn-bw-outline:hover {
+  background-color: var(--bw-navy);
+  color: #FFFFFF;
+}
+
+/* Cards & Surfaces */
+.bw-card {
+  background: var(--bw-bg);
+  border: 1px solid var(--bw-border);
+  border-radius: var(--bw-radius);
+  box-shadow: var(--bw-shadow);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.bw-card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--bw-shadow-hover);
+  border-color: rgba(11, 31, 58, 0.22);
+}
+
+.bw-img-zoom {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bw-card-hover:hover .bw-img-zoom {
+  transform: scale(1.06);
+}
+
+/* Keyframes & Animations */
+@keyframes bwFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bwPulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.6;
+  }
+}
+
+@keyframes bwWhatsappPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(37, 211, 102, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+  }
+}
+
+@keyframes bwMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.bw-animate-in {
+  animation: bwFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bw-delay-1 { animation-delay: 0.08s; }
+.bw-delay-2 { animation-delay: 0.16s; }
+.bw-delay-3 { animation-delay: 0.24s; }
+
+.bw-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #16A34A;
+  animation: bwPulseDot 1.8s infinite ease-in-out;
+}
+
+.bw-marquee-wrap {
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+
+.bw-marquee-track {
+  display: inline-flex;
+  gap: 2.5rem;
+  animation: bwMarquee 28s linear infinite;
+}
+
+.bw-marquee-wrap:hover .bw-marquee-track {
+  animation-play-state: paused;
+}
+
+.bw-brand-pill {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.bw-brand-pill:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(11, 31, 58, 0.12) !important;
+  border-color: var(--bw-navy) !important;
+}
+
+/* Parallax Banner */
+.bw-parallax {
+  background-attachment: fixed;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  position: relative;
+}
+
+.bw-glass-card {
+  background: rgba(11, 31, 58, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--bw-radius);
+}
+
+/* Creative Animated Electric / Charging Motion */
+@keyframes bwChargeLevel {
+  0% { height: 20%; fill: #FFD600; }
+  50% { height: 75%; fill: #FFD600; }
+  100% { height: 100%; fill: #16A34A; }
+}
+
+@keyframes bwFloatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.bw-float-icon {
+  animation: bwFloatSlow 3s ease-in-out infinite;
+}
+
+@media (max-width: 991.98px) {
+  .bw-parallax {
+    background-attachment: scroll;
+  }
+  .bw-hero {
+    min-height: 360px !important;
+  }
+  .bw-hero h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-animate-in, .bw-live-dot, .bw-marquee-track, .bw-whatsapp-float, .bw-float-icon {
+    animation: none !important;
+  }
+}
+
+.bg-bw-light {
+  background-color: var(--bw-bg-light) !important;
+}
+
+.bg-bw-navy {
+  background-color: var(--bw-navy) !important;
+}
+
+.bg-bw-yellow {
+  background-color: var(--bw-yellow) !important;
+}
+
+.text-bw-navy {
+  color: var(--bw-navy) !important;
+}
+
+.text-bw-yellow {
+  color: var(--bw-yellow) !important;
+}
+
+/* Hero */
+.bw-hero {
+  background-color: var(--bw-navy);
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+
+.bw-hero h1 {
+  color: #FFFFFF;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Floating WhatsApp */
+.bw-whatsapp-float {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 1040;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #25D366;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+  text-decoration: none;
+  transition: transform 0.2s ease;
+  animation: bwWhatsappPulse 2.4s infinite;
+}
+
+.bw-whatsapp-float:hover {
+  transform: scale(1.06);
+  color: #FFFFFF;
+}
+
+/* Mobile Sticky Bottom Nav */
+.bw-mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1045;
+  background: #FFFFFF;
+  border-top: 1px solid var(--bw-border);
+  box-shadow: 0 -4px 16px rgba(11, 31, 58, 0.08);
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 4px;
+}
+
+.bw-mobile-bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bw-text-muted);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.bw-mobile-bottom-nav a.active {
+  color: var(--bw-navy);
+}
+
+@media (max-width: 991.98px) {
+  body.customer-shell {
+    padding-bottom: 64px;
+  }
+  .bw-whatsapp-float {
+    bottom: 80px;
+  }
+}
+
+/* Admin Dashboard Light & Dark Mode */
+.admin-shell {
+  min-height: 100vh;
+  --admin-bg: #F4F7FB;
+  --admin-surface: #FFFFFF;
+  --admin-sidebar: #0B1F3A;
+  --admin-text: #202938;
+  --admin-muted: #5A6577;
+  --admin-border: #E2E8F0;
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+.admin-shell.admin-dark {
+  --admin-bg: #0B1320;
+  --admin-surface: #131E31;
+  --admin-sidebar: #070E1A;
+  --admin-text: #F1F5F9;
+  --admin-muted: #94A3B8;
+  --admin-border: #24334D;
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+.admin-shell .admin-card {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--bw-radius);
+  color: var(--admin-text);
+}
+
+.admin-shell.admin-dark h1,
+.admin-shell.admin-dark h2,
+.admin-shell.admin-dark h3,
+.admin-shell.admin-dark h4,
+.admin-shell.admin-dark h5,
+.admin-shell.admin-dark h6 {
+  color: #F8FAFC;
+}
+
+.admin-shell.admin-dark .table {
+  color: var(--admin-text);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--admin-border);
+}
+
+.admin-shell.admin-dark .form-control,
+.admin-shell.admin-dark .form-select {
+  background-color: #0F1828;
+  border-color: var(--admin-border);
+  color: var(--admin-text);
+}
