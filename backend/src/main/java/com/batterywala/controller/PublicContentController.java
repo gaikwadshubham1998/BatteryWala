@@ -31,6 +31,11 @@ public class PublicContentController {
         this.enquiryRepository = enquiryRepository;
     }
 
+    @GetMapping("/api/public/ping")
+    public ResponseEntity<java.util.Map<String, String>> ping() {
+        return ResponseEntity.ok(java.util.Map.of("status", "ok"));
+    }
+
     @GetMapping("/api/public/offers")
     public ResponseEntity<List<Offer>> getActiveOffers() {
         LocalDate today = LocalDate.now();

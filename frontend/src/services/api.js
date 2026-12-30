@@ -13,10 +13,48 @@ function getOrCreateSessionToken() {
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+export async function fetchPublicWithCache(cacheKey, url, onUpdate) {
+  const storageKey = `bw_cache_${cacheKey}`;
+  let hasCached = false;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      hasCached = true;
+      onUpdate(parsed, true);
+    }
+  } catch {
+    // Ignore corrupt cache
+  }
+
+  const attemptFetch = async (retriesLeft) => {
+    try {
+      const res = await api.get(url, { timeout: 60000 });
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(res.data));
+      } catch {
+        // Ignore quota errors
+      }
+      onUpdate(res.data, false);
+      return res.data;
+    } catch (err) {
+      if (retriesLeft > 0) {
+        await new Promise((r) => setTimeout(r, 3500));
+        return attemptFetch(retriesLeft - 1);
+      }
+      if (!hasCached) throw err;
+      return null;
+    }
+  };
+
+  return attemptFetch(2);
+}
 
 api.interceptors.request.use((config) => {
   const jwt = localStorage.getItem('bw_token');

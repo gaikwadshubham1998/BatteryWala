@@ -16,7 +16,7 @@ import {
   Clock,
   MapPin,
 } from 'lucide-react';
-import api, { resolveAssetUrl } from '../services/api';
+import api, { fetchPublicWithCache, resolveAssetUrl } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import ProductCard from '../components/ProductCard';
 import QuickBatteryFinder from '../components/QuickBatteryFinder';
@@ -32,25 +32,28 @@ export default function HomePage() {
   const [offers, setOffers] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [copiedCode, setCopiedCode] = useState('');
 
   useEffect(() => {
-    Promise.all([
-      api.get('/public/brands').catch(() => ({ data: [] })),
-      api.get('/public/categories').catch(() => ({ data: [] })),
-      api.get('/public/products?featured=true&size=8').catch(() => ({ data: { content: [] } })),
-      api.get('/public/services').catch(() => ({ data: [] })),
-      api.get('/public/offers').catch(() => ({ data: [] })),
-      api.get('/public/reviews').catch(() => ({ data: [] })),
-    ]).then(([bRes, cRes, pRes, sRes, oRes, rRes]) => {
-      setBrands(bRes.data || []);
-      setCategories(cRes.data || []);
-      setFeaturedProducts(pRes.data?.content || []);
-      setServices(sRes.data || []);
-      setOffers(oRes.data || []);
-      setReviews(rRes.data || []);
-      setLoading(false);
-    });
+    Promise.allSettled([
+      fetchPublicWithCache('brands', '/public/brands', (data) => setBrands(data || [])),
+      fetchPublicWithCache('categories', '/public/categories', (data) => setCategories(data || [])),
+      fetchPublicWithCache('featured_products', '/public/products?featured=true&size=8', (data) => {
+        setFeaturedProducts(data?.content || []);
+        setLoading(false);
+      }),
+      fetchPublicWithCache('services', '/public/services', (data) => setServices(data || [])),
+      fetchPublicWithCache('offers', '/public/offers', (data) => setOffers(data || [])),
+      fetchPublicWithCache('reviews', '/public/reviews', (data) => setReviews(data || [])),
+    ]).finally(() => setLoading(false));
   }, []);
+
+  const handleCopyCoupon = (code) => {
+    if (!code) return;
+    navigator.clipboard?.writeText(code);
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(''), 2000);
+  };
 
   const whyChooseUs = [
     { icon: ShieldCheck, title: 'Genuine Branded Products', desc: '100% authentic factory-sealed batteries with manufacturer warranty.' },
@@ -438,17 +441,39 @@ export default function HomePage() {
             <div className="row g-4">
               {offers.slice(0, 3).map((offer) => (
                 <div key={offer.id} className="col-md-4">
-                  <div className="bw-card p-4 h-100 border-warning">
-                    <span className="badge bg-bw-yellow text-bw-navy fw-bold mb-2">
-                      {offer.discountType === 'PERCENTAGE' ? `${offer.discountValue}% OFF` : `₹${offer.discountValue} OFF`}
-                    </span>
-                    <h5 className="fw-bold mb-2">{offer.title}</h5>
-                    <p className="small text-muted mb-3">{offer.description}</p>
-                    {offer.couponCode && (
-                      <div className="bg-bw-light p-2 rounded text-center fw-bold text-bw-navy small">
-                        Code: {offer.couponCode}
-                      </div>
+                  <div className="bw-card bw-card-hover overflow-hidden h-100 d-flex flex-column border-warning">
+                    {offer.bannerUrl && (
+                      <img
+                        src={resolveAssetUrl(offer.bannerUrl)}
+                        alt={offer.title}
+                        className="w-100"
+                        style={{ height: '150px', objectFit: 'cover' }}
+                      />
                     )}
+                    <div className="p-4 d-flex flex-column flex-grow-1">
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <span className="badge bg-bw-yellow text-bw-navy fw-bold">
+                          {offer.discountType === 'PERCENTAGE' ? `${offer.discountValue}% OFF` : `₹${offer.discountValue} OFF`}
+                        </span>
+                        <span className="small text-muted">Till {offer.expiryDate}</span>
+                      </div>
+                      <h5 className="fw-bold mb-2">{offer.title}</h5>
+                      <p className="small text-muted mb-3 flex-grow-1">{offer.description}</p>
+                      <div className="mt-auto">
+                        {offer.couponCode && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCoupon(offer.couponCode)}
+                            className="btn btn-sm btn-light border w-100 fw-bold text-bw-navy mb-2"
+                          >
+                            {copiedCode === offer.couponCode ? 'Copied Code!' : `Code: ${offer.couponCode} (Click to Copy)`}
+                          </button>
+                        )}
+                        <Link to="/shop" className="btn btn-sm btn-bw-primary w-100">
+                          Shop Eligible Batteries <ArrowRight size={14} className="ms-1" />
+                        </Link>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}

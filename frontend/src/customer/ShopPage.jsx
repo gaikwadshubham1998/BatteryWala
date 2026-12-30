@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Filter, Search, BatteryCharging, RotateCcw } from 'lucide-react';
-import api from '../services/api';
+import api, { fetchPublicWithCache } from '../services/api';
 import ProductCard from '../components/ProductCard';
 import SeoHead from '../components/SeoHead';
 
@@ -28,35 +28,35 @@ export default function ShopPage() {
   const [searchInput, setSearchInput] = useState(q);
 
   useEffect(() => {
-    Promise.all([
-      api.get('/public/categories').catch(() => ({ data: [] })),
-      api.get('/public/brands').catch(() => ({ data: [] })),
-      api.get('/public/products/capacities').catch(() => ({ data: [] })),
-    ]).then(([c, b, cap]) => {
-      setCategories(c.data || []);
-      setBrands(b.data || []);
-      setCapacities(cap.data || []);
-    });
+    Promise.allSettled([
+      fetchPublicWithCache('categories', '/public/categories', (d) => setCategories(d || [])),
+      fetchPublicWithCache('brands', '/public/brands', (d) => setBrands(d || [])),
+      fetchPublicWithCache('capacities', '/public/products/capacities', (d) => setCapacities(d || [])),
+    ]);
   }, []);
 
   const fetchProducts = useCallback(async () => {
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (category) params.set('category', category);
+    if (brand) params.set('brand', brand);
+    if (capacity) params.set('capacity', capacity);
+    if (minPrice) params.set('minPrice', minPrice);
+    if (maxPrice) params.set('maxPrice', maxPrice);
+    params.set('sort', sort);
+    params.set('page', String(page));
+    params.set('size', '12');
+
+    const queryStr = params.toString();
+    const cacheKey = `shop_${queryStr}`;
     setLoading(true);
     try {
-      const params = new URLSearchParams();
-      if (q) params.set('q', q);
-      if (category) params.set('category', category);
-      if (brand) params.set('brand', brand);
-      if (capacity) params.set('capacity', capacity);
-      if (minPrice) params.set('minPrice', minPrice);
-      if (maxPrice) params.set('maxPrice', maxPrice);
-      params.set('sort', sort);
-      params.set('page', String(page));
-      params.set('size', '12');
-
-      const res = await api.get(`/public/products?${params.toString()}`);
-      setProducts(res.data?.content || []);
-      setTotalPages(res.data?.totalPages || 0);
-      setTotalElements(res.data?.totalElements || 0);
+      await fetchPublicWithCache(cacheKey, `/public/products?${queryStr}`, (data) => {
+        setProducts(data?.content || []);
+        setTotalPages(data?.totalPages || 0);
+        setTotalElements(data?.totalElements || 0);
+        setLoading(false);
+      });
     } catch {
       setProducts([]);
     } finally {

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import api from '../services/api';
+import api, { fetchPublicWithCache } from '../services/api';
 
 const SettingsContext = createContext({});
 
@@ -14,8 +14,9 @@ export function SettingsProvider({ children }) {
 
   const refreshSettings = async () => {
     try {
-      const res = await api.get('/public/settings');
-      setSettings((prev) => ({ ...prev, ...res.data }));
+      await fetchPublicWithCache('settings', '/public/settings', (data) => {
+        if (data) setSettings((prev) => ({ ...prev, ...data }));
+      });
     } catch {
       // Keep fallback defaults if backend is offline
     } finally {
@@ -24,6 +25,7 @@ export function SettingsProvider({ children }) {
   };
 
   useEffect(() => {
+    api.get('/public/ping', { timeout: 60000 }).catch(() => {});
     refreshSettings();
   }, []);
 

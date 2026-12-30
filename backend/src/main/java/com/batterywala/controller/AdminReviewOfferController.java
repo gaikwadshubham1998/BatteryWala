@@ -48,7 +48,11 @@ public class AdminReviewOfferController {
 
     @PostMapping("/offers")
     public ResponseEntity<Offer> createOffer(@RequestBody Offer offer, HttpServletRequest req) {
+        if (offer.getCouponCode() != null) {
+            offer.setCouponCode(offer.getCouponCode().trim().toUpperCase());
+        }
         Offer saved = offerRepository.save(offer);
+        syncOfferCoupon(saved);
         auditService.log("CREATE_OFFER", "OFFER", String.valueOf(saved.getId()), saved.getTitle(), req);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
@@ -60,15 +64,29 @@ public class AdminReviewOfferController {
         o.setDescription(body.getDescription());
         o.setDiscountType(body.getDiscountType());
         o.setDiscountValue(body.getDiscountValue());
-        o.setCouponCode(body.getCouponCode());
+        o.setCouponCode(body.getCouponCode() != null ? body.getCouponCode().trim().toUpperCase() : null);
         o.setStartDate(body.getStartDate());
         o.setExpiryDate(body.getExpiryDate());
         o.setBannerUrl(body.getBannerUrl());
         o.setApplicableProductIds(body.getApplicableProductIds());
         o.setActive(body.isActive());
         Offer saved = offerRepository.save(o);
+        syncOfferCoupon(saved);
         auditService.log("UPDATE_OFFER", "OFFER", String.valueOf(id), saved.getTitle(), req);
         return ResponseEntity.ok(saved);
+    }
+
+    private void syncOfferCoupon(Offer offer) {
+        if (offer.getCouponCode() == null || offer.getCouponCode().isBlank()) return;
+        String code = offer.getCouponCode().trim().toUpperCase();
+        Coupon c = couponRepository.findByCodeIgnoreCase(code).orElseGet(Coupon::new);
+        c.setCode(code);
+        c.setDiscountType(offer.getDiscountType());
+        c.setDiscountValue(offer.getDiscountValue());
+        c.setValidFrom(offer.getStartDate());
+        c.setValidTo(offer.getExpiryDate());
+        c.setActive(offer.isActive());
+        couponRepository.save(c);
     }
 
     @DeleteMapping("/offers/{id}")

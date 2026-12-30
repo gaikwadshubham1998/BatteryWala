@@ -13,6 +13,7 @@ export default function ProductDetailPage() {
   const { settings } = useSettings();
 
   const [product, setProduct] = useState(null);
+  const [offers, setOffers] = useState([]);
   const [selectedImage, setSelectedImage] = useState('');
   const [qty, setQty] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -21,9 +22,13 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     setLoading(true);
-    api.get(`/public/products/${slug}`)
-      .then((res) => {
+    Promise.all([
+      api.get(`/public/products/${slug}`),
+      api.get('/public/offers').catch(() => ({ data: [] })),
+    ])
+      .then(([res, offRes]) => {
         setProduct(res.data);
+        setOffers(offRes.data || []);
         const primary = res.data.images?.find((i) => i.primary) || res.data.images?.[0];
         setSelectedImage(primary ? primary.imageUrl : '');
       })
@@ -185,6 +190,21 @@ export default function ProductDetailPage() {
                 </span>
               </div>
             )}
+
+            {offers
+              .filter((o) => {
+                if (!o.applicableProductIds) return true;
+                const ids = o.applicableProductIds.split(',').map((s) => s.trim());
+                return ids.includes(String(product.id));
+              })
+              .map((o) => (
+                <div key={o.id} className="alert alert-warning py-2 px-3 small mb-3 d-flex justify-content-between align-items-center">
+                  <span>
+                    <strong>Offer: {o.title}</strong> ({o.discountType === 'PERCENTAGE' ? `${o.discountValue}% OFF` : `₹${o.discountValue} OFF`})
+                  </span>
+                  {o.couponCode && <span className="badge bg-bw-navy text-bw-yellow">Code: {o.couponCode}</span>}
+                </div>
+              ))}
 
             <p className="mb-4">{product.shortDescription || product.description}</p>
 

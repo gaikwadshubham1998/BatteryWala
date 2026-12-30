@@ -11,6 +11,7 @@ backend/target/
 .env.*.local
 frontend/.env
 backend/.env
+demo_credentials.txt
 
 # Local Uploads & OS Files
 uploads/
