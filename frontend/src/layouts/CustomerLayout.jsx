@@ -73,15 +73,17 @@ export default function CustomerLayout() {
 
       {/* Main Header */}
       <header className="sticky-top bg-white border-bottom shadow-sm">
-        <nav className="navbar navbar-expand-lg py-2">
+        <nav className="navbar navbar-expand-lg py-2 bw-navbar">
           <div className="container">
-            <Link className="navbar-brand d-flex align-items-center gap-2 fw-bold text-bw-navy" to="/">
+            <Link className="navbar-brand d-flex align-items-center gap-2 fw-bold text-bw-navy me-lg-4" to="/">
               <img
                 src={settings.logo_url ? resolveAssetUrl(settings.logo_url) : '/images/logo.svg'}
                 alt={settings.business_name}
-                height="36"
+                height="38"
               />
-              <span className="font-heading fs-5">{settings.business_name || 'BatteryWala Pune'}</span>
+              <span className="font-heading fs-5" style={{ letterSpacing: '-0.02em' }}>
+                {settings.business_name || 'BatteryWala Pune'}
+              </span>
             </Link>
 
             <div className="d-flex align-items-center gap-2 d-lg-none">

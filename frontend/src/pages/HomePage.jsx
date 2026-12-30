@@ -21,6 +21,7 @@ import { useSettings } from '../context/SettingsContext';
 import ProductCard from '../components/ProductCard';
 import QuickBatteryFinder from '../components/QuickBatteryFinder';
 import AnimatedBatteryGraphic from '../components/AnimatedBatteryGraphic';
+import InverterBackupCalculator from '../components/InverterBackupCalculator';
 import SeoHead from '../components/SeoHead';
 
 export default function HomePage() {
@@ -359,6 +360,38 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Smart Home Inverter & Battery Backup Calculator */}
+      <InverterBackupCalculator />
+
+      {/* 4-Step Express Doorstep Process */}
+      <section className="py-5 bg-bw-light">
+        <div className="container">
+          <div className="text-center mb-4">
+            <span className="badge bg-bw-navy text-bw-yellow fw-bold mb-2">HOW IT WORKS</span>
+            <h2 className="mb-1">Express 4-Step Doorstep Battery Service</h2>
+            <p className="text-muted mb-0">From vehicle match to certified installation in under 60 minutes across Pune</p>
+          </div>
+          <div className="row g-4">
+            {[
+              { step: '01', title: 'Select Vehicle or Model', desc: 'Use our instant finder for your exact bike, car, SUV, or inverter.' },
+              { step: '02', title: '45-Min Van Dispatch', desc: 'Our Pune mobile technician leaves with your factory-sealed battery.' },
+              { step: '03', title: 'Free Health & Load Check', desc: 'Alternator charging & terminal cleaning included at no extra cost.' },
+              { step: '04', title: 'Warranty & Old Exchange', desc: 'Get official manufacturer warranty card & instant old battery value.' },
+            ].map((item) => (
+              <div key={item.step} className="col-sm-6 col-lg-3">
+                <div className="bw-card bw-card-hover p-4 h-100">
+                  <span className="badge bg-bw-yellow text-bw-navy fw-bold fs-6 mb-3 px-3 py-2 rounded-pill">
+                    Step {item.step}
+                  </span>
+                  <h5 className="fw-bold mb-2">{item.title}</h5>
+                  <p className="small text-muted mb-0">{item.desc}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -35,6 +35,7 @@ import AdminCustomersPage from './admin/AdminCustomersPage';
 import AdminOffersReviewsPage from './admin/AdminOffersReviewsPage';
 import AdminEnquiriesPage from './admin/AdminEnquiriesPage';
 import AdminReportsPage from './admin/AdminReportsPage';
+import AdminDatabasePage from './admin/AdminDatabasePage';
 import AdminSettingsPage from './admin/AdminSettingsPage';
 
 function RequireAuth({ children }) {
@@ -105,6 +106,7 @@ export default function App() {
         <Route path="offers-reviews" element={<AdminOffersReviewsPage />} />
         <Route path="enquiries" element={<AdminEnquiriesPage />} />
         <Route path="reports" element={<AdminReportsPage />} />
+        <Route path="database" element={<AdminDatabasePage />} />
         <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
 

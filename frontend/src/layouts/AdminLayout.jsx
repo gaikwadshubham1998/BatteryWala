@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Bell,
   CheckCheck,
+  Database,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -89,6 +90,7 @@ export default function AdminLayout() {
     { to: '/admin/offers-reviews', icon: Percent, label: 'Offers & Reviews' },
     { to: '/admin/enquiries', icon: MessageSquare, label: 'Enquiries' },
     { to: '/admin/reports', icon: FileBarChart, label: 'Reports' },
+    { to: '/admin/database', icon: Database, label: 'Database & Backup' },
     { to: '/admin/settings', icon: Settings, label: 'Website Settings' },
   ];
 
