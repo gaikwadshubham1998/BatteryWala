@@ -32,6 +32,7 @@ public class OrderService {
     private final UserRepository userRepository;
     private final NotificationService notificationService;
     private final AdminNotificationRepository adminNotificationRepository;
+    private final ExchangeRateRepository exchangeRateRepository;
 
     private final String razorpayKeyId;
     private final String razorpayKeySecret;
@@ -49,6 +50,7 @@ public class OrderService {
             UserRepository userRepository,
             NotificationService notificationService,
             AdminNotificationRepository adminNotificationRepository,
+            ExchangeRateRepository exchangeRateRepository,
             @Value("${app.razorpay.key-id:}") String razorpayKeyId,
             @Value("${app.razorpay.key-secret:}") String razorpayKeySecret) {
         this.orderRepository = orderRepository;
@@ -63,6 +65,7 @@ public class OrderService {
         this.userRepository = userRepository;
         this.notificationService = notificationService;
         this.adminNotificationRepository = adminNotificationRepository;
+        this.exchangeRateRepository = exchangeRateRepository;
         this.razorpayKeyId = razorpayKeyId;
         this.razorpayKeySecret = razorpayKeySecret;
     }
@@ -118,6 +121,7 @@ public class OrderService {
         }
 
         BigDecimal subtotal = BigDecimal.ZERO;
+        BigDecimal totalExchangeSavings = BigDecimal.ZERO;
         for (CartItem ci : cart.getItems()) {
             Product product = productRepository.findById(ci.getProduct().getId())
                     .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
@@ -149,6 +153,15 @@ public class OrderService {
             BigDecimal lineTotal = product.getSellingPrice().multiply(BigDecimal.valueOf(ci.getQuantity()));
             subtotal = subtotal.add(lineTotal);
 
+            BigDecimal itemExchangeDeduction = BigDecimal.ZERO;
+            if (ci.isWithExchange() && product.getCategory() != null) {
+                BigDecimal rate = exchangeRateRepository.findByCategorySlugAndActiveTrue(product.getCategory().getSlug())
+                        .map(ExchangeRate::getExchangeAmount)
+                        .orElse(BigDecimal.ZERO);
+                itemExchangeDeduction = rate.multiply(BigDecimal.valueOf(ci.getQuantity()));
+                totalExchangeSavings = totalExchangeSavings.add(itemExchangeDeduction);
+            }
+
             OrderItem oi = new OrderItem();
             oi.setOrder(order);
             oi.setProduct(product);
@@ -157,10 +170,16 @@ public class OrderService {
             oi.setUnitPrice(product.getSellingPrice());
             oi.setQuantity(ci.getQuantity());
             oi.setLineTotal(lineTotal);
+            oi.setExchangeApplied(ci.isWithExchange() && itemExchangeDeduction.compareTo(BigDecimal.ZERO) > 0);
+            oi.setExchangeDeduction(itemExchangeDeduction);
             order.getItems().add(oi);
         }
 
-        BigDecimal discount = BigDecimal.ZERO;
+        BigDecimal discount = totalExchangeSavings;
+        if (totalExchangeSavings.compareTo(BigDecimal.ZERO) > 0) {
+            String existingNotes = order.getOrderNotes() != null ? order.getOrderNotes() + " | " : "";
+            order.setOrderNotes(existingNotes + "Old Battery Exchange Applied (-₹" + totalExchangeSavings + ")");
+        }
         if (req.couponCode() != null && !req.couponCode().isBlank()) {
             Coupon coupon = couponRepository.findByCodeIgnoreCase(req.couponCode().trim())
                     .orElseThrow(() -> new ApiException("Invalid coupon code", HttpStatus.BAD_REQUEST));
@@ -171,14 +190,16 @@ public class OrderService {
             if (coupon.getMinOrderAmount() != null && subtotal.compareTo(coupon.getMinOrderAmount()) < 0) {
                 throw new ApiException("Minimum order amount for this coupon is ₹" + coupon.getMinOrderAmount(), HttpStatus.BAD_REQUEST);
             }
+            BigDecimal couponDiscount;
             if ("PERCENTAGE".equalsIgnoreCase(coupon.getDiscountType())) {
-                discount = subtotal.multiply(coupon.getDiscountValue()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                couponDiscount = subtotal.multiply(coupon.getDiscountValue()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
             } else {
-                discount = coupon.getDiscountValue();
+                couponDiscount = coupon.getDiscountValue();
             }
-            if (coupon.getMaxDiscountAmount() != null && discount.compareTo(coupon.getMaxDiscountAmount()) > 0) {
-                discount = coupon.getMaxDiscountAmount();
+            if (coupon.getMaxDiscountAmount() != null && couponDiscount.compareTo(coupon.getMaxDiscountAmount()) > 0) {
+                couponDiscount = coupon.getMaxDiscountAmount();
             }
+            discount = discount.add(couponDiscount);
             coupon.setUsedCount(coupon.getUsedCount() + 1);
             couponRepository.save(coupon);
             order.setCouponCode(coupon.getCode());

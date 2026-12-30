@@ -19,18 +19,21 @@ public class CartController {
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
+    private final ExchangeRateRepository exchangeRateRepository;
 
     public CartController(
             CartRepository cartRepository,
             CartItemRepository cartItemRepository,
-            ProductRepository productRepository) {
+            ProductRepository productRepository,
+            ExchangeRateRepository exchangeRateRepository) {
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
         this.productRepository = productRepository;
+        this.exchangeRateRepository = exchangeRateRepository;
     }
 
-    public record AddCartItemRequest(Long productId, int quantity) {}
-    public record UpdateCartItemRequest(int quantity) {}
+    public record AddCartItemRequest(Long productId, int quantity, Boolean withExchange) {}
+    public record UpdateCartItemRequest(Integer quantity, Boolean withExchange) {}
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> getCart(@RequestHeader(value = "X-Session-Token", required = false) String sessionToken) {
@@ -66,12 +69,16 @@ public class CartController {
 
         if (existing != null) {
             existing.setQuantity(targetQty);
+            if (req.withExchange() != null) {
+                existing.setWithExchange(req.withExchange());
+            }
             cartItemRepository.save(existing);
         } else {
             CartItem item = new CartItem();
             item.setCart(cart);
             item.setProduct(product);
             item.setQuantity(req.quantity());
+            item.setWithExchange(Boolean.TRUE.equals(req.withExchange()));
             cart.getItems().add(item);
         }
         cart = cartRepository.save(cart);
@@ -92,15 +99,20 @@ public class CartController {
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Cart item not found"));
 
-        if (req.quantity() <= 0) {
+        if (req.quantity() != null && req.quantity() <= 0) {
             cart.getItems().remove(item);
             cartItemRepository.delete(item);
         } else {
-            int available = item.getProduct().getInventory() != null ? item.getProduct().getInventory().getAvailableQuantity() : 0;
-            if (req.quantity() > available) {
-                throw new ApiException("Only " + available + " unit(s) available in stock", HttpStatus.BAD_REQUEST);
+            if (req.quantity() != null) {
+                int available = item.getProduct().getInventory() != null ? item.getProduct().getInventory().getAvailableQuantity() : 0;
+                if (req.quantity() > available) {
+                    throw new ApiException("Only " + available + " unit(s) available in stock", HttpStatus.BAD_REQUEST);
+                }
+                item.setQuantity(req.quantity());
             }
-            item.setQuantity(req.quantity());
+            if (req.withExchange() != null) {
+                item.setWithExchange(req.withExchange());
+            }
             cartItemRepository.save(item);
         }
         cart = cartRepository.save(cart);
@@ -143,9 +155,10 @@ public class CartController {
 
     private Map<String, Object> toCartResponse(Cart cart) {
         if (cart == null || cart.getItems().isEmpty()) {
-            return Map.of("items", List.of(), "subtotal", BigDecimal.ZERO, "itemCount", 0);
+            return Map.of("items", List.of(), "subtotal", BigDecimal.ZERO, "exchangeSavings", BigDecimal.ZERO, "payableSubtotal", BigDecimal.ZERO, "itemCount", 0);
         }
         BigDecimal subtotal = BigDecimal.ZERO;
+        BigDecimal exchangeSavings = BigDecimal.ZERO;
         int count = 0;
         List<Map<String, Object>> items = new ArrayList<>();
         for (CartItem ci : cart.getItems()) {
@@ -153,20 +166,43 @@ public class CartController {
             BigDecimal lineTotal = p.getSellingPrice().multiply(BigDecimal.valueOf(ci.getQuantity()));
             subtotal = subtotal.add(lineTotal);
             count += ci.getQuantity();
+
+            BigDecimal ratePerUnit = BigDecimal.ZERO;
+            if (p.getCategory() != null) {
+                ratePerUnit = exchangeRateRepository.findByCategorySlugAndActiveTrue(p.getCategory().getSlug())
+                        .map(ExchangeRate::getExchangeAmount)
+                        .orElse(BigDecimal.ZERO);
+            }
+            BigDecimal itemDeduction = ci.isWithExchange()
+                    ? ratePerUnit.multiply(BigDecimal.valueOf(ci.getQuantity()))
+                    : BigDecimal.ZERO;
+            exchangeSavings = exchangeSavings.add(itemDeduction);
+
             String img = p.getImages() != null && !p.getImages().isEmpty() ? p.getImages().get(0).getImageUrl() : "";
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", ci.getId());
             row.put("productId", p.getId());
             row.put("slug", p.getSlug());
+            row.put("categorySlug", p.getCategory() != null ? p.getCategory().getSlug() : "");
             row.put("name", p.getName());
             row.put("modelNumber", p.getModelNumber());
             row.put("unitPrice", p.getSellingPrice());
             row.put("quantity", ci.getQuantity());
             row.put("lineTotal", lineTotal);
+            row.put("withExchange", ci.isWithExchange());
+            row.put("exchangeRatePerUnit", ratePerUnit);
+            row.put("exchangeDeduction", itemDeduction);
             row.put("imageUrl", img);
             row.put("availableStock", p.getInventory() != null ? p.getInventory().getAvailableQuantity() : 0);
             items.add(row);
         }
-        return Map.of("items", items, "subtotal", subtotal, "itemCount", count);
+        BigDecimal payableSubtotal = subtotal.subtract(exchangeSavings).max(BigDecimal.ZERO);
+        return Map.of(
+                "items", items,
+                "subtotal", subtotal,
+                "exchangeSavings", exchangeSavings,
+                "payableSubtotal", payableSubtotal,
+                "itemCount", count
+        );
     }
 }

@@ -253,10 +253,19 @@ export default function CheckoutPage() {
                 <h5 className="mb-3">Order Summary</h5>
                 {cart.items.map((item) => (
                   <div key={item.id} className="d-flex justify-content-between small mb-2">
-                    <span>{item.name} &times; {item.quantity}</span>
+                    <span>
+                      {item.name} &times; {item.quantity}
+                      {item.withExchange && <span className="badge bg-success ms-1">Exchange</span>}
+                    </span>
                     <span className="fw-semibold">₹{Number(item.lineTotal).toLocaleString('en-IN')}</span>
                   </div>
                 ))}
+                {Number(cart.exchangeSavings) > 0 && (
+                  <div className="d-flex justify-content-between small text-success fw-semibold mb-2">
+                    <span>Old Battery Exchange Savings</span>
+                    <span>-₹{Number(cart.exchangeSavings).toLocaleString('en-IN')}</span>
+                  </div>
+                )}
                 <hr />
                 <div className="mb-3">
                   <label className="form-label small fw-semibold">Coupon Code (Optional)</label>
@@ -270,7 +279,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="d-flex justify-content-between fw-bold fs-5 mb-4">
                   <span>Estimated Total</span>
-                  <span>₹{Number(cart.subtotal).toLocaleString('en-IN')}</span>
+                  <span>₹{Number(cart.payableSubtotal ?? cart.subtotal).toLocaleString('en-IN')}</span>
                 </div>
                 <button type="submit" disabled={submitting} className="btn btn-bw-accent w-100 py-2">
                   {submitting ? 'Processing...' : 'Place Order'}

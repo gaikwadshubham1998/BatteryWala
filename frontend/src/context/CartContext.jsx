@@ -4,7 +4,7 @@ import api from '../services/api';
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState({ items: [], subtotal: 0, itemCount: 0 });
+  const [cart, setCart] = useState({ items: [], subtotal: 0, exchangeSavings: 0, payableSubtotal: 0, itemCount: 0 });
   const [loading, setLoading] = useState(false);
 
   const fetchCart = useCallback(async () => {
@@ -23,14 +23,20 @@ export function CartProvider({ children }) {
     fetchCart();
   }, [fetchCart]);
 
-  const addToCart = async (productId, quantity = 1) => {
-    const res = await api.post('/public/cart/items', { productId, quantity });
+  const addToCart = async (productId, quantity = 1, withExchange = false) => {
+    const res = await api.post('/public/cart/items', { productId, quantity, withExchange });
     setCart(res.data);
     return res.data;
   };
 
   const updateQuantity = async (itemId, quantity) => {
     const res = await api.put(`/public/cart/items/${itemId}`, { quantity });
+    setCart(res.data);
+    return res.data;
+  };
+
+  const toggleExchange = async (itemId, withExchange) => {
+    const res = await api.put(`/public/cart/items/${itemId}`, { withExchange });
     setCart(res.data);
     return res.data;
   };
@@ -43,12 +49,12 @@ export function CartProvider({ children }) {
 
   const clearCart = async () => {
     await api.delete('/public/cart');
-    setCart({ items: [], subtotal: 0, itemCount: 0 });
+    setCart({ items: [], subtotal: 0, exchangeSavings: 0, payableSubtotal: 0, itemCount: 0 });
   };
 
   return (
     <CartContext.Provider
-      value={{ cart, loading, fetchCart, addToCart, updateQuantity, removeItem, clearCart }}
+      value={{ cart, loading, fetchCart, addToCart, updateQuantity, toggleExchange, removeItem, clearCart }}
     >
       {children}
     </CartContext.Provider>

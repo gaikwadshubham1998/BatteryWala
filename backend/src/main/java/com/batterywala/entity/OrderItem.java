@@ -36,6 +36,12 @@ public class OrderItem {
     @Column(name = "line_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal lineTotal;
 
+    @Column(name = "exchange_applied", nullable = false)
+    private boolean exchangeApplied = false;
+
+    @Column(name = "exchange_deduction", nullable = false, precision = 12, scale = 2)
+    private BigDecimal exchangeDeduction = BigDecimal.ZERO;
+
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
@@ -60,4 +66,8 @@ public class OrderItem {
     public void setQuantity(int quantity) { this.quantity = quantity; }
     public BigDecimal getLineTotal() { return lineTotal; }
     public void setLineTotal(BigDecimal lineTotal) { this.lineTotal = lineTotal; }
+    public boolean isExchangeApplied() { return exchangeApplied; }
+    public void setExchangeApplied(boolean exchangeApplied) { this.exchangeApplied = exchangeApplied; }
+    public BigDecimal getExchangeDeduction() { return exchangeDeduction; }
+    public void setExchangeDeduction(BigDecimal exchangeDeduction) { this.exchangeDeduction = exchangeDeduction; }
 }

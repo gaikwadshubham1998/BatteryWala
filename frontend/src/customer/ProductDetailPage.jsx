@@ -14,6 +14,8 @@ export default function ProductDetailPage() {
 
   const [product, setProduct] = useState(null);
   const [offers, setOffers] = useState([]);
+  const [exchangeRates, setExchangeRates] = useState([]);
+  const [withExchange, setWithExchange] = useState(false);
   const [selectedImage, setSelectedImage] = useState('');
   const [qty, setQty] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -25,10 +27,12 @@ export default function ProductDetailPage() {
     Promise.all([
       api.get(`/public/products/${slug}`),
       api.get('/public/offers').catch(() => ({ data: [] })),
+      api.get('/public/exchange-rates').catch(() => ({ data: [] })),
     ])
-      .then(([res, offRes]) => {
+      .then(([res, offRes, exRes]) => {
         setProduct(res.data);
         setOffers(offRes.data || []);
+        setExchangeRates(exRes.data || []);
         const primary = res.data.images?.find((i) => i.primary) || res.data.images?.[0];
         setSelectedImage(primary ? primary.imageUrl : '');
       })
@@ -48,6 +52,11 @@ export default function ProductDetailPage() {
 
   const stock = product.inventory?.availableQuantity ?? 0;
   const inStock = stock > 0;
+  const matchingExchange = exchangeRates.find(
+    (r) => r.categorySlug === product.category?.slug && Number(r.exchangeAmount) > 0
+  );
+  const exchangeAmount = matchingExchange ? Number(matchingExchange.exchangeAmount) : 0;
+  const effectivePrice = Math.max(0, Number(product.sellingPrice) - (withExchange ? exchangeAmount : 0));
 
   let specs = {};
   if (product.specificationsJson) {
@@ -62,7 +71,7 @@ export default function ProductDetailPage() {
     if (!inStock || adding) return;
     setAdding(true);
     try {
-      await addToCart(product.id, qty);
+      await addToCart(product.id, qty, withExchange);
       navigate('/cart');
     } finally {
       setAdding(false);
@@ -206,7 +215,49 @@ export default function ProductDetailPage() {
                 </div>
               ))}
 
-            <p className="mb-4">{product.shortDescription || product.description}</p>
+            <p className="mb-3">{product.shortDescription || product.description}</p>
+
+            {/* Old Battery Exchange Selector */}
+            {exchangeAmount > 0 && (
+              <div className="bw-card p-3 mb-4 bg-bw-light">
+                <div className="fw-bold small text-bw-navy mb-2">Old Battery Exchange Option</div>
+                <div className="row g-2">
+                  <div className="col-sm-6">
+                    <label className={`form-check border rounded p-2 mb-0 bg-white d-flex align-items-center gap-2 ${!withExchange ? 'border-primary border-2' : ''}`}>
+                      <input
+                        type="radio"
+                        className="form-check-input m-0"
+                        name="exchangeOpt"
+                        checked={!withExchange}
+                        onChange={() => setWithExchange(false)}
+                      />
+                      <span className="small">
+                        <strong>Without Exchange</strong>
+                        <span className="d-block text-muted">₹{Number(product.sellingPrice).toLocaleString('en-IN')}</span>
+                      </span>
+                    </label>
+                  </div>
+                  <div className="col-sm-6">
+                    <label className={`form-check border rounded p-2 mb-0 bg-white d-flex align-items-center gap-2 ${withExchange ? 'border-success border-2' : ''}`}>
+                      <input
+                        type="radio"
+                        className="form-check-input m-0"
+                        name="exchangeOpt"
+                        checked={withExchange}
+                        onChange={() => setWithExchange(true)}
+                      />
+                      <span className="small">
+                        <strong className="text-success">With Old Battery (-₹{exchangeAmount.toLocaleString('en-IN')})</strong>
+                        <span className="d-block fw-bold text-bw-navy">₹{effectivePrice.toLocaleString('en-IN')}</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+                <div className="text-muted mt-1" style={{ fontSize: '11px' }}>
+                  Technician collects your old battery at doorstep delivery/installation.
+                </div>
+              </div>
+            )}
 
             {/* Actions */}
             <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
@@ -241,7 +292,7 @@ export default function ProductDetailPage() {
                 type="button"
                 disabled={!inStock || adding}
                 onClick={async () => {
-                  await addToCart(product.id, qty);
+                  await addToCart(product.id, qty, withExchange);
                   navigate('/checkout');
                 }}
                 className="btn btn-bw-accent px-4 d-flex align-items-center gap-2"

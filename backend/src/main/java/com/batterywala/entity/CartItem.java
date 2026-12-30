@@ -23,6 +23,9 @@ public class CartItem {
     @Column(nullable = false)
     private int quantity = 1;
 
+    @Column(name = "with_exchange", nullable = false)
+    private boolean withExchange = false;
+
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
@@ -48,4 +51,6 @@ public class CartItem {
     public void setProduct(Product product) { this.product = product; }
     public int getQuantity() { return quantity; }
     public void setQuantity(int quantity) { this.quantity = quantity; }
+    public boolean isWithExchange() { return withExchange; }
+    public void setWithExchange(boolean withExchange) { this.withExchange = withExchange; }
 }

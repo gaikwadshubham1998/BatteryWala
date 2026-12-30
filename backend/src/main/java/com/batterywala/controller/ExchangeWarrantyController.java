@@ -1,5 +1,6 @@
 package com.batterywala.controller;
 
+import com.batterywala.entity.ExchangeRate;
 import com.batterywala.entity.ExchangeRequest;
 import com.batterywala.entity.WarrantyRequest;
 import com.batterywala.exception.ResourceNotFoundException;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -26,6 +28,7 @@ import java.util.UUID;
 public class ExchangeWarrantyController {
 
     private final ExchangeRequestRepository exchangeRepository;
+    private final ExchangeRateRepository exchangeRateRepository;
     private final WarrantyRequestRepository warrantyRepository;
     private final UserRepository userRepository;
     private final CustomerRepository customerRepository;
@@ -34,17 +37,57 @@ public class ExchangeWarrantyController {
 
     public ExchangeWarrantyController(
             ExchangeRequestRepository exchangeRepository,
+            ExchangeRateRepository exchangeRateRepository,
             WarrantyRequestRepository warrantyRepository,
             UserRepository userRepository,
             CustomerRepository customerRepository,
             NotificationService notificationService,
             AuditService auditService) {
         this.exchangeRepository = exchangeRepository;
+        this.exchangeRateRepository = exchangeRateRepository;
         this.warrantyRepository = warrantyRepository;
         this.userRepository = userRepository;
         this.customerRepository = customerRepository;
         this.notificationService = notificationService;
         this.auditService = auditService;
+    }
+
+    // Public & Admin Configurable Old Battery Exchange Rates
+    @GetMapping("/api/public/exchange-rates")
+    public ResponseEntity<List<ExchangeRate>> getPublicExchangeRates() {
+        return ResponseEntity.ok(exchangeRateRepository.findByActiveTrueOrderByIdAsc());
+    }
+
+    @GetMapping("/api/admin/exchange-rates")
+    public ResponseEntity<List<ExchangeRate>> getAdminExchangeRates() {
+        return ResponseEntity.ok(exchangeRateRepository.findAllByOrderByIdAsc());
+    }
+
+    @PostMapping("/api/admin/exchange-rates")
+    public ResponseEntity<ExchangeRate> createExchangeRate(@RequestBody ExchangeRate body, HttpServletRequest httpReq) {
+        String slug = body.getCategorySlug().trim().toLowerCase();
+        ExchangeRate er = exchangeRateRepository.findByCategorySlug(slug).orElseGet(ExchangeRate::new);
+        er.setCategorySlug(slug);
+        er.setLabel(body.getLabel().trim());
+        er.setExchangeAmount(body.getExchangeAmount() != null ? body.getExchangeAmount() : BigDecimal.ZERO);
+        er.setDescription(body.getDescription());
+        er.setActive(body.isActive());
+        er = exchangeRateRepository.save(er);
+        auditService.log("SAVE_EXCHANGE_RATE", "EXCHANGE_RATE", er.getCategorySlug(), "Amount=" + er.getExchangeAmount(), httpReq);
+        return ResponseEntity.status(HttpStatus.CREATED).body(er);
+    }
+
+    @PutMapping("/api/admin/exchange-rates/{id}")
+    public ResponseEntity<ExchangeRate> updateExchangeRate(@PathVariable Long id, @RequestBody ExchangeRate body, HttpServletRequest httpReq) {
+        ExchangeRate er = exchangeRateRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Exchange rate rule not found"));
+        if (body.getLabel() != null && !body.getLabel().isBlank()) er.setLabel(body.getLabel().trim());
+        if (body.getExchangeAmount() != null) er.setExchangeAmount(body.getExchangeAmount());
+        er.setDescription(body.getDescription());
+        er.setActive(body.isActive());
+        er = exchangeRateRepository.save(er);
+        auditService.log("UPDATE_EXCHANGE_RATE", "EXCHANGE_RATE", er.getCategorySlug(), "Amount=" + er.getExchangeAmount(), httpReq);
+        return ResponseEntity.ok(er);
     }
 
     // Old Battery Exchange
