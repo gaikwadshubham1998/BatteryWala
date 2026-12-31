@@ -81,6 +81,7 @@ export default function AdminCompatibilityPage() {
     setModManId(String(vm.manufacturer?.id || ''));
     setModName(vm.name);
     setModFuel(vm.fuelType || 'Petrol');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const addMapping = async (e) => {
@@ -278,7 +279,7 @@ export default function AdminCompatibilityPage() {
               {VEHICLE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
-          <div className="col-md-2 text-end small text-muted fw-semibold">
+          <div className="col-12 col-md-2 text-md-end small text-muted fw-semibold">
             {filteredModels.length} models &bull; {filteredMappings.length} links
           </div>
         </div>
@@ -300,21 +301,23 @@ export default function AdminCompatibilityPage() {
                   <td className="fw-semibold">{vm.name}</td>
                   <td>{vm.fuelType}</td>
                   <td className="text-end">
-                    <button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => startEditModel(vm)}>
-                      <Edit size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={async () => {
-                        if (window.confirm('Delete this vehicle model?')) {
-                          await api.delete(`/admin/compatibility/models/${vm.id}`);
-                          loadAll();
-                        }
-                      }}
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                    <div className="d-inline-flex gap-1">
+                      <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => startEditModel(vm)}>
+                        <Edit size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger"
+                        onClick={async () => {
+                          if (window.confirm('Delete this vehicle model?')) {
+                            await api.delete(`/admin/compatibility/models/${vm.id}`);
+                            loadAll();
+                          }
+                        }}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

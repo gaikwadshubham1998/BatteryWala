@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Printer, Plus, Trash2, X } from 'lucide-react';
 import api from '../services/api';
 import { useSettings } from '../context/SettingsContext';
@@ -14,6 +14,16 @@ export default function AdminOrdersPage() {
   const [filterStatus, setFilterStatus] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [invoiceModal, setInvoiceModal] = useState(null);
+  const detailRef = useRef(null);
+
+  const handleSelectOrder = (order) => {
+    setSelectedOrder(order);
+    if (window.innerWidth < 992) {
+      setTimeout(() => {
+        detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    }
+  };
 
   const loadOrders = async () => {
     const url = filterStatus ? `/admin/orders?status=${filterStatus}&size=50` : '/admin/orders?size=50';
@@ -198,7 +208,7 @@ export default function AdminOrdersPage() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <h2 className="h4 mb-0">Order Management</h2>
         <select
           className="form-select form-select-sm w-auto"
@@ -237,7 +247,7 @@ export default function AdminOrdersPage() {
                         <td>{o.paymentMethod}<br /><span className="badge bg-light text-dark border">{o.paymentStatus}</span></td>
                         <td><span className="badge bg-bw-navy">{o.orderStatus}</span></td>
                         <td className="text-end">
-                          <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setSelectedOrder(o)}>
+                          <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => handleSelectOrder(o)}>
                             Manage
                           </button>
                         </td>
@@ -251,17 +261,27 @@ export default function AdminOrdersPage() {
         </div>
 
         {selectedOrder && (
-          <div className="col-lg-5">
-            <div className="admin-card p-4">
-              <div className="d-flex justify-content-between align-items-center mb-3">
+          <div className="col-lg-5" ref={detailRef}>
+            <div className="admin-card p-3 p-md-4">
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h5 className="mb-0">{selectedOrder.orderNumber}</h5>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-bw-accent d-flex align-items-center gap-1"
-                  onClick={() => openInvoiceEditor(selectedOrder)}
-                >
-                  <Printer size={15} /> Edit &amp; Print Invoice
-                </button>
+                <div className="d-flex align-items-center gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-bw-accent d-flex align-items-center gap-1"
+                    onClick={() => openInvoiceEditor(selectedOrder)}
+                  >
+                    <Printer size={15} /> Edit &amp; Print Invoice
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-secondary p-1 d-inline-flex"
+                    aria-label="Close order details"
+                    onClick={() => setSelectedOrder(null)}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
               </div>
               <div className="small mb-3">
                 <div><strong>Customer:</strong> {selectedOrder.customerName} ({selectedOrder.customerPhone})</div>
@@ -312,10 +332,10 @@ export default function AdminOrdersPage() {
       {/* Editable Invoice Modal */}
       {invoiceModal && (
         <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-2 p-sm-3"
           style={{ backgroundColor: 'rgba(11, 31, 58, 0.65)', zIndex: 1080 }}
         >
-          <div className="admin-card p-4 w-100 shadow-lg" style={{ maxWidth: '860px', maxHeight: '92vh', overflowY: 'auto' }}>
+          <div className="admin-card p-3 p-md-4 w-100 shadow-lg" style={{ maxWidth: '860px', maxHeight: '92vh', overflowY: 'auto' }}>
             <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
               <h5 className="mb-0">Edit &amp; Print Invoice ({invoiceModal.invoiceNumber})</h5>
               <button type="button" className="btn btn-sm btn-light" onClick={() => setInvoiceModal(null)}>
@@ -390,16 +410,16 @@ export default function AdminOrdersPage() {
                   {invoiceModal.items.map((item, idx) => (
                     <tr key={idx}>
                       <td>
-                        <input type="text" className="form-control form-control-sm" value={item.name} onChange={(e) => updateInvItem(idx, 'name', e.target.value)} />
+                        <input type="text" className="form-control form-control-sm" style={{ minWidth: '160px' }} value={item.name} onChange={(e) => updateInvItem(idx, 'name', e.target.value)} />
                       </td>
                       <td>
-                        <input type="text" className="form-control form-control-sm" placeholder="Battery S/N" value={item.serialNumber} onChange={(e) => updateInvItem(idx, 'serialNumber', e.target.value)} />
+                        <input type="text" className="form-control form-control-sm" style={{ minWidth: '100px' }} placeholder="Battery S/N" value={item.serialNumber} onChange={(e) => updateInvItem(idx, 'serialNumber', e.target.value)} />
                       </td>
                       <td>
-                        <input type="number" min="1" className="form-control form-control-sm" value={item.quantity} onChange={(e) => updateInvItem(idx, 'quantity', e.target.value)} />
+                        <input type="number" min="1" className="form-control form-control-sm" style={{ minWidth: '65px' }} value={item.quantity} onChange={(e) => updateInvItem(idx, 'quantity', e.target.value)} />
                       </td>
                       <td>
-                        <input type="number" min="0" className="form-control form-control-sm" value={item.unitPrice} onChange={(e) => updateInvItem(idx, 'unitPrice', e.target.value)} />
+                        <input type="number" min="0" className="form-control form-control-sm" style={{ minWidth: '95px' }} value={item.unitPrice} onChange={(e) => updateInvItem(idx, 'unitPrice', e.target.value)} />
                       </td>
                       <td className="fw-bold">₹{(Number(item.quantity) * Number(item.unitPrice)).toLocaleString('en-IN')}</td>
                       <td>
@@ -432,7 +452,7 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            <div className="d-flex justify-content-between align-items-center pt-3 border-top">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
               <div className="fs-5 fw-bold text-bw-navy">
                 Grand Total: ₹{calcGrandTotal(invoiceModal).toLocaleString('en-IN')}
               </div>

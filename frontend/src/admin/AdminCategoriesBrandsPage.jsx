@@ -43,7 +43,7 @@ export default function AdminCategoriesBrandsPage() {
       <h2 className="h4 mb-4">Categories &amp; Brands</h2>
       <div className="row g-4">
         <div className="col-lg-6">
-          <div className="admin-card p-4">
+          <div className="admin-card p-3 p-md-4">
             <h5 className="mb-3">Product Categories</h5>
             <form onSubmit={addCategory} className="row g-2 mb-3">
               <div className="col-md-5">
@@ -95,7 +95,7 @@ export default function AdminCategoriesBrandsPage() {
         </div>
 
         <div className="col-lg-6">
-          <div className="admin-card p-4">
+          <div className="admin-card p-3 p-md-4">
             <h5 className="mb-3">Battery Brands</h5>
             <form onSubmit={addBrand} className="row g-2 mb-3">
               <div className="col-md-5">

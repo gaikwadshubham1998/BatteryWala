@@ -20,7 +20,7 @@ export default function AdminReportsPage() {
   return (
     <div>
       <h2 className="h4 mb-4">Business Reports &amp; Exports</h2>
-      <div className="admin-card p-4" style={{ maxWidth: '640px' }}>
+      <div className="admin-card p-3 p-md-4" style={{ maxWidth: '640px' }}>
         <h6 className="mb-3">Sales Report by Date Range</h6>
         <div className="row g-3 mb-4">
           <div className="col-md-6">
@@ -32,7 +32,7 @@ export default function AdminReportsPage() {
             <input type="date" className="form-control form-control-sm" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
         </div>
-        <div className="d-flex gap-2">
+        <div className="d-flex flex-wrap gap-2">
           <button type="button" onClick={() => downloadReport('csv')} className="btn btn-sm btn-bw-primary d-flex align-items-center gap-1">
             <Download size={15} /> Export CSV
           </button>

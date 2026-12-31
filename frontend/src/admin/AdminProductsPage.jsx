@@ -78,6 +78,7 @@ export default function AdminProductsPage() {
     setVehicleFilter('');
     setError('');
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openEdit = async (p) => {
@@ -119,6 +120,7 @@ export default function AdminProductsPage() {
     setVehicleFilter('');
     setError('');
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleAddImageUrl = () => {
@@ -305,7 +307,7 @@ export default function AdminProductsPage() {
       )}
 
       {showForm && (
-        <div className="admin-card p-4 mb-4">
+        <div className="admin-card p-3 p-md-4 mb-4">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h5 className="mb-0">{editingId ? 'Edit Product' : 'Add New Product'}</h5>
             <button type="button" className="btn btn-sm btn-light" onClick={() => setShowForm(false)}>
@@ -494,7 +496,8 @@ export default function AdminProductsPage() {
                         onChange={(e) => setImageUrlInput(e.target.value)}
                       />
                       <button type="button" onClick={handleAddImageUrl} className="btn btn-bw-primary">
-                        Add Image URL
+                        <span className="d-none d-sm-inline">Add Image URL</span>
+                        <span className="d-sm-none">Add</span>
                       </button>
                     </div>
                   </div>
@@ -526,7 +529,8 @@ export default function AdminProductsPage() {
                     </label>
                     <input
                       type="text"
-                      className="form-control form-control-sm w-auto"
+                      className="form-control form-control-sm"
+                      style={{ maxWidth: '240px' }}
                       placeholder="Filter bike/car model..."
                       value={vehicleFilter}
                       onChange={(e) => setVehicleFilter(e.target.value)}
@@ -622,7 +626,7 @@ export default function AdminProductsPage() {
               {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </div>
-          <div className="col-md-1 text-end small text-muted fw-semibold">
+          <div className="col-12 col-md-1 text-md-end small text-muted fw-semibold">
             {products.length}
           </div>
         </div>
@@ -687,12 +691,14 @@ export default function AdminProductsPage() {
                       </span>
                     </td>
                     <td className="text-end">
-                      <button type="button" onClick={() => openEdit(p)} className="btn btn-sm btn-outline-primary me-1">
-                        <Edit size={14} />
-                      </button>
-                      <button type="button" onClick={() => handleDelete(p.id)} className="btn btn-sm btn-outline-danger">
-                        <Trash2 size={14} />
-                      </button>
+                      <div className="d-inline-flex gap-1">
+                        <button type="button" onClick={() => openEdit(p)} className="btn btn-sm btn-outline-primary">
+                          <Edit size={14} />
+                        </button>
+                        <button type="button" onClick={() => handleDelete(p.id)} className="btn btn-sm btn-outline-danger">
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

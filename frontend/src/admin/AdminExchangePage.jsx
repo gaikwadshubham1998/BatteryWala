@@ -66,7 +66,7 @@ export default function AdminExchangePage() {
       {savedMsg && <div className="alert alert-success py-2 small">{savedMsg}</div>}
 
       {/* Configurable Exchange Rates */}
-      <div className="admin-card p-4 mb-4">
+      <div className="admin-card p-3 p-md-4 mb-4">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <div>
             <h5 className="mb-0">Category Exchange Rates (Shown to Customers at Purchase)</h5>
@@ -97,6 +97,7 @@ export default function AdminExchangePage() {
                       <input
                         type="text"
                         className="form-control form-control-sm"
+                        style={{ minWidth: '160px' }}
                         value={edit.label}
                         onChange={(e) =>
                           setRateEdits({ ...rateEdits, [r.id]: { ...edit, label: e.target.value } })
@@ -108,6 +109,7 @@ export default function AdminExchangePage() {
                         type="number"
                         min="0"
                         className="form-control form-control-sm"
+                        style={{ minWidth: '90px' }}
                         value={edit.exchangeAmount}
                         onChange={(e) =>
                           setRateEdits({ ...rateEdits, [r.id]: { ...edit, exchangeAmount: e.target.value } })

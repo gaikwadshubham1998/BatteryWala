@@ -71,7 +71,7 @@ export default function AdminDashboardPage() {
 
       <div className="row g-4">
         <div className="col-lg-7">
-          <div className="admin-card p-4 h-100">
+          <div className="admin-card p-3 p-md-4 h-100">
             <h6 className="mb-3">Daily Revenue (Last 14 Days)</h6>
             <div style={{ width: '100%', height: 280 }}>
               <ResponsiveContainer>
@@ -88,7 +88,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="col-lg-5">
-          <div className="admin-card p-4 h-100">
+          <div className="admin-card p-3 p-md-4 h-100">
             <h6 className="mb-3">Category Revenue Performance</h6>
             {stats.categoryPerformance?.length > 0 ? (
               <div style={{ width: '100%', height: 280 }}>

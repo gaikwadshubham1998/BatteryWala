@@ -100,6 +100,7 @@ export default function AdminOffersReviewsPage() {
       applicableProductIds: o.applicableProductIds || '',
       active: o.active ?? true,
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const toggleOfferActive = async (o) => {
@@ -119,8 +120,8 @@ export default function AdminOffersReviewsPage() {
       <h2 className="h4 mb-4">Offers &amp; Customer Reviews</h2>
       <div className="row g-4">
         <div className="col-lg-7">
-          <div className="admin-card p-4">
-            <div className="d-flex justify-content-between align-items-center mb-3">
+          <div className="admin-card p-3 p-md-4">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <h5 className="mb-0">{editingOfferId ? 'Edit Promotional Offer' : 'Create Promotional Offer'}</h5>
               {editingOfferId && (
                 <button
@@ -222,7 +223,7 @@ export default function AdminOffersReviewsPage() {
             <h6 className="small fw-bold mb-2">All Offers ({offers.length})</h6>
             <ul className="list-group list-group-flush small">
               {offers.map((o) => (
-                <li key={o.id} className="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-center gap-2">
+                <li key={o.id} className="list-group-item bg-transparent px-0 d-flex flex-wrap justify-content-between align-items-start gap-2">
                   <div>
                     <span className={`badge me-2 ${o.active ? 'bg-success' : 'bg-secondary'}`}>
                       {o.active ? 'Active' : 'Inactive'}
@@ -249,16 +250,16 @@ export default function AdminOffersReviewsPage() {
         </div>
 
         <div className="col-lg-5">
-          <div className="admin-card p-4">
+          <div className="admin-card p-3 p-md-4">
             <h5 className="mb-3">Customer Testimonials</h5>
             <form onSubmit={createReview} className="row g-2 mb-3">
-              <div className="col-5">
+              <div className="col-12 col-sm-5">
                 <input type="text" className="form-control form-control-sm" placeholder="Customer Name *" required value={revForm.customerName} onChange={(e) => setRevForm({ ...revForm, customerName: e.target.value })} />
               </div>
-              <div className="col-4">
+              <div className="col-7 col-sm-4">
                 <input type="text" className="form-control form-control-sm" placeholder="Locality (e.g. Kothrud)" value={revForm.location} onChange={(e) => setRevForm({ ...revForm, location: e.target.value })} />
               </div>
-              <div className="col-3">
+              <div className="col-5 col-sm-3">
                 <select className="form-select form-select-sm" value={revForm.rating} onChange={(e) => setRevForm({ ...revForm, rating: Number(e.target.value) })}>
                   {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} Stars</option>)}
                 </select>

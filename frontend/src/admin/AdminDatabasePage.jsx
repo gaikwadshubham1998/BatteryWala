@@ -78,7 +78,7 @@ export default function AdminDatabasePage() {
       ) : stats ? (
         <div className="row g-4">
           <div className="col-lg-5">
-            <div className="admin-card p-4 mb-4">
+            <div className="admin-card p-3 p-md-4 mb-4">
               <div className="d-flex align-items-center gap-2 mb-2 text-muted small fw-semibold">
                 <HardDrive size={16} /> TOTAL DATABASE STORAGE
               </div>
@@ -90,7 +90,7 @@ export default function AdminDatabasePage() {
               </div>
             </div>
 
-            <div className="admin-card p-4">
+            <div className="admin-card p-3 p-md-4">
               <h5 className="mb-2 d-flex align-items-center gap-2">
                 <Trash2 size={18} className="text-danger" /> Free Up Database Storage
               </h5>

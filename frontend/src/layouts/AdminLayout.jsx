@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   Package,
@@ -22,17 +22,27 @@ import {
   Bell,
   CheckCheck,
   Database,
+  Menu,
+  X,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
 export default function AdminLayout() {
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('bw_admin_dark') === 'true');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [bellOpen, setBellOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setBellOpen(false);
+  }, [location.pathname]);
 
   const fetchNotifications = useCallback(async () => {
     try {
@@ -94,14 +104,10 @@ export default function AdminLayout() {
     { to: '/admin/settings', icon: Settings, label: 'Website Settings' },
   ];
 
-  return (
-    <div className={`admin-shell d-flex ${darkMode ? 'admin-dark' : ''}`}>
-      {/* Sidebar */}
-      <aside
-        className="text-white d-none d-lg-flex flex-column p-3 flex-shrink-0"
-        style={{ width: '250px', backgroundColor: 'var(--admin-sidebar)' }}
-      >
-        <div className="d-flex align-items-center gap-2 mb-4 px-2">
+  const renderSidebarContent = (isMobile = false) => (
+    <>
+      <div className="d-flex align-items-center justify-content-between gap-2 mb-4 px-2">
+        <div className="d-flex align-items-center gap-2">
           <span className="bg-bw-yellow text-bw-navy p-2 rounded-3 d-inline-flex">
             <BatteryCharging size={20} />
           </span>
@@ -110,46 +116,100 @@ export default function AdminLayout() {
             <div className="small opacity-75" style={{ fontSize: '11px' }}>Operations &amp; E-Commerce</div>
           </div>
         </div>
-
-        <nav className="nav nav-pills flex-column gap-1 flex-grow-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `nav-link d-flex align-items-center gap-2 py-2 px-3 small ${
-                    isActive ? 'bg-bw-yellow text-bw-navy fw-bold' : 'text-white-50'
-                  }`
-                }
-              >
-                <Icon size={16} />
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <div className="pt-3 border-top border-secondary border-opacity-25">
+        {isMobile && (
           <button
             type="button"
-            onClick={handleLogout}
-            className="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+            onClick={() => setMobileMenuOpen(false)}
+            className="btn btn-sm btn-outline-light border-0 p-1 d-inline-flex"
+            aria-label="Close navigation menu"
           >
-            <LogOut size={15} /> Sign Out
+            <X size={20} />
           </button>
-        </div>
+        )}
+      </div>
+
+      <nav className="nav nav-pills flex-column gap-1 flex-grow-1 overflow-auto">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={() => isMobile && setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `nav-link d-flex align-items-center gap-2 py-2 px-3 small ${
+                  isActive ? 'bg-bw-yellow text-bw-navy fw-bold' : 'text-white-50'
+                }`
+              }
+            >
+              <Icon size={16} />
+              <span>{item.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <div className="pt-3 border-top border-secondary border-opacity-25 mt-2">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+        >
+          <LogOut size={15} /> Sign Out
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <div className={`admin-shell d-flex ${darkMode ? 'admin-dark' : ''}`}>
+      {/* Desktop Sidebar */}
+      <aside
+        className="text-white d-none d-lg-flex flex-column p-3 flex-shrink-0"
+        style={{ width: '250px', backgroundColor: 'var(--admin-sidebar)' }}
+      >
+        {renderSidebarContent(false)}
       </aside>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="admin-mobile-backdrop d-lg-none"
+          onClick={() => setMobileMenuOpen(false)}
+          role="presentation"
+        >
+          <aside
+            className="admin-mobile-drawer text-white d-flex flex-column p-3"
+            style={{ backgroundColor: 'var(--admin-sidebar)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {renderSidebarContent(true)}
+          </aside>
+        </div>
+      )}
 
       {/* Main */}
       <div className="flex-grow-1 d-flex flex-column min-w-0">
-        <header className="admin-card rounded-0 border-start-0 border-end-0 border-top-0 px-4 py-3 d-flex justify-content-between align-items-center">
-          <div className="d-flex align-items-center gap-2">
-            <span className="fw-semibold">Welcome, {user?.fullName || 'Admin'}</span>
+        <header
+          className="admin-card rounded-0 border-start-0 border-end-0 border-top-0 px-3 px-md-4 py-2 py-md-3 d-flex justify-content-between align-items-center gap-2 sticky-top"
+          style={{ zIndex: 1030 }}
+        >
+          <div className="d-flex align-items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="btn btn-sm btn-outline-secondary d-lg-none d-inline-flex align-items-center justify-content-center px-2 py-1"
+              aria-label="Open navigation menu"
+            >
+              <Menu size={20} />
+            </button>
+            <span className="fw-semibold text-truncate">
+              <span className="d-none d-sm-inline">Welcome, </span>
+              {user?.fullName || 'Admin'}
+            </span>
           </div>
-          <div className="d-flex align-items-center gap-2 position-relative">
+          <div className="d-flex align-items-center gap-2 position-relative flex-shrink-0">
             {/* Notification Bell */}
             <div className="position-relative">
               <button
@@ -169,7 +229,7 @@ export default function AdminLayout() {
               {bellOpen && (
                 <div
                   className="admin-card shadow-lg position-absolute end-0 mt-2 p-0 overflow-hidden"
-                  style={{ width: '320px', zIndex: 1060 }}
+                  style={{ width: 'min(320px, calc(100vw - 1.5rem))', zIndex: 1060 }}
                 >
                   <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
                     <span className="fw-bold small">Notifications ({unreadCount} unread)</span>
@@ -207,17 +267,25 @@ export default function AdminLayout() {
               type="button"
               onClick={toggleDark}
               className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {darkMode ? <Sun size={15} /> : <Moon size={15} />}
               <span className="d-none d-sm-inline">{darkMode ? 'Light' : 'Dark'}</span>
             </button>
-            <a href="/" target="_blank" rel="noreferrer" className="btn btn-sm btn-bw-outline">
-              View Storefront
+            <a
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-sm btn-bw-outline d-inline-flex align-items-center gap-1"
+            >
+              <ExternalLink size={14} className="d-sm-none" />
+              <span className="d-none d-sm-inline">View Storefront</span>
+              <span className="d-sm-none">Store</span>
             </a>
           </div>
         </header>
 
-        <div className="p-4 flex-grow-1 overflow-auto">
+        <div className="p-3 p-md-4 flex-grow-1">
           <Outlet />
         </div>
       </div>

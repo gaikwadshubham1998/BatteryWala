@@ -17,11 +17,12 @@ export default function AdminCustomersPage() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <h2 className="h4 mb-0">Customer Management</h2>
         <form
           onSubmit={(e) => { e.preventDefault(); loadCustomers(q); }}
-          className="d-flex gap-2"
+          className="d-flex gap-2 flex-grow-1 flex-sm-grow-0"
+          style={{ maxWidth: '340px' }}
         >
           <input
             type="search"

@@ -36,7 +36,7 @@ export default function AdminBookingsPage() {
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <h2 className="h4 mb-0">Service Booking Management</h2>
         <select className="form-select form-select-sm w-auto" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
           <option value="">All Statuses</option>
@@ -45,20 +45,26 @@ export default function AdminBookingsPage() {
       </div>
 
       {assignModal && (
-        <div className="admin-card p-3 mb-4 border-primary">
-          <h6>Assign Technician to {assignModal.bookingNumber}</h6>
-          <form onSubmit={handleAssign} className="row g-2 align-items-end">
-            <div className="col-md-4">
-              <input type="text" className="form-control form-control-sm" placeholder="Technician Name" required value={techName} onChange={(e) => setTechName(e.target.value)} />
-            </div>
-            <div className="col-md-4">
-              <input type="tel" className="form-control form-control-sm" placeholder="Technician Phone" required value={techPhone} onChange={(e) => setTechPhone(e.target.value)} />
-            </div>
-            <div className="col-md-4 d-flex gap-2">
-              <button type="submit" className="btn btn-sm btn-bw-primary">Assign</button>
-              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setAssignModal(null)}>Cancel</button>
-            </div>
-          </form>
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          style={{ backgroundColor: 'rgba(11, 31, 58, 0.65)', zIndex: 1080 }}
+          onClick={() => setAssignModal(null)}
+        >
+          <div className="admin-card p-3 p-md-4 w-100 shadow-lg" style={{ maxWidth: '480px' }} onClick={(e) => e.stopPropagation()}>
+            <h6 className="mb-3">Assign Technician to {assignModal.bookingNumber}</h6>
+            <form onSubmit={handleAssign} className="row g-2 align-items-end">
+              <div className="col-12">
+                <input type="text" className="form-control form-control-sm" placeholder="Technician Name" required value={techName} onChange={(e) => setTechName(e.target.value)} />
+              </div>
+              <div className="col-12">
+                <input type="tel" className="form-control form-control-sm" placeholder="Technician Phone" required value={techPhone} onChange={(e) => setTechPhone(e.target.value)} />
+              </div>
+              <div className="col-12 d-flex justify-content-end gap-2 mt-3">
+                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setAssignModal(null)}>Cancel</button>
+                <button type="submit" className="btn btn-sm btn-bw-primary">Assign</button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

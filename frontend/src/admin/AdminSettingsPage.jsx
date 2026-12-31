@@ -33,7 +33,7 @@ export default function AdminSettingsPage() {
       <h2 className="h4 mb-4">Website &amp; Business Settings</h2>
       {saved && <div className="alert alert-success py-2 small">Settings saved successfully!</div>}
 
-      <form onSubmit={handleSave} className="admin-card p-4">
+      <form onSubmit={handleSave} className="admin-card p-3 p-md-4">
         <div className="row g-3">
           {settingsList.map((s) => (
             <div key={s.settingKey} className="col-md-6">
