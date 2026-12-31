@@ -15,52 +15,14 @@ import {
   MessageCircle,
   Clock,
   MapPin,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
 import api, { fetchPublicWithCache, resolveAssetUrl } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import ProductCard from '../components/ProductCard';
 import QuickBatteryFinder from '../components/QuickBatteryFinder';
 import AnimatedBatteryGraphic from '../components/AnimatedBatteryGraphic';
-import BatteryShowcaseSlider from '../components/BatteryShowcaseSlider';
 import InverterBackupCalculator from '../components/InverterBackupCalculator';
 import SeoHead from '../components/SeoHead';
-
-const HERO_SLIDES = [
-  {
-    badge: "Pune's Trusted Battery & Power Solutions Partner",
-    title: 'Powering Every Journey. Energising Every Home.',
-    subtitle: 'Your trusted destination for genuine automotive batteries, inverter solutions and 45-minute doorstep service in Pune.',
-    image: '/images/hero-batteries.jpg',
-    primaryCta: { label: 'Shop Batteries', to: '/shop' },
-    secondaryCta: { label: 'Book Installation', to: '/book-service' },
-  },
-  {
-    badge: '45-Min Express Car & Bike Fitment',
-    title: 'High-Cranking Automotive Power On Demand.',
-    subtitle: 'Factory-sealed Exide, Amaron & SF Sonic batteries delivered and installed with a free alternator health check.',
-    image: '/images/prod-car-battery.jpg',
-    primaryCta: { label: 'Find Your Battery', to: '/find-battery' },
-    secondaryCta: { label: 'Car & SUV Range', to: '/shop?category=car-batteries' },
-  },
-  {
-    badge: 'Uninterrupted Home & Solar Backup',
-    title: 'Pure Sine Wave Inverters & Tall Tubular Batteries.',
-    subtitle: 'Silent, appliance-safe home UPS & solar tubular systems engineered for long backup and fast recharge.',
-    image: '/images/banner-inverter-solar.jpg',
-    primaryCta: { label: 'Explore Inverters', to: '/shop?category=inverter-batteries' },
-    secondaryCta: { label: 'Calculate Backup', to: '/shop?category=home-ups' },
-  },
-  {
-    badge: 'Instant Old Battery Exchange Value',
-    title: 'Upgrade Your Battery & Save Instantly.',
-    subtitle: 'Get transparent old battery buyback deductions right at checkout with official manufacturer warranty.',
-    image: '/images/prod-inverter-battery.jpg',
-    primaryCta: { label: 'Check Exchange Value', to: '/exchange' },
-    secondaryCta: { label: 'View Active Offers', to: '/offers' },
-  },
-];
 
 export default function HomePage() {
   const { settings } = useSettings();
@@ -72,16 +34,6 @@ export default function HomePage() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState('');
-  const [heroIndex, setHeroIndex] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
-
-  useEffect(() => {
-    if (heroPaused) return undefined;
-    const id = setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => clearInterval(id);
-  }, [heroPaused]);
 
   useEffect(() => {
     Promise.allSettled([
@@ -132,8 +84,6 @@ export default function HomePage() {
     ? `https://wa.me/${whatsappNum.length === 10 ? '91' + whatsappNum : whatsappNum}?text=${encodeURIComponent('Hello, I need help choosing a battery in Pune.')}`
     : '/contact';
 
-  const activeSlide = HERO_SLIDES[heroIndex];
-
   return (
     <>
       <SeoHead
@@ -143,103 +93,54 @@ export default function HomePage() {
         schema={localBusinessSchema}
       />
 
-      {/* Full-Width Fancy Hero Image Slider */}
+      {/* Full-Width Hero Banner */}
       <section
-        className="bw-hero bw-hero-slider"
-        onMouseEnter={() => setHeroPaused(true)}
-        onMouseLeave={() => setHeroPaused(false)}
+        className="bw-hero py-5 position-relative"
+        style={{
+          backgroundImage: `linear-gradient(90deg, rgba(11, 31, 58, 0.96) 0%, rgba(11, 31, 58, 0.85) 52%, rgba(11, 31, 58, 0.35) 100%), url('/images/hero-batteries.jpg')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center right',
+          minHeight: '440px',
+          display: 'flex',
+          alignItems: 'center',
+        }}
       >
-        <div
-          key={heroIndex}
-          className="bw-hero-slide w-100 py-5"
-          style={{
-            backgroundImage: `linear-gradient(105deg, rgba(24, 3, 8, 0.96) 0%, rgba(56, 7, 17, 0.88) 48%, rgba(12, 36, 22, 0.72) 100%), url('${activeSlide.image}')`,
-          }}
-        >
-          <div className="container py-lg-4">
-            <div className="row align-items-center g-4">
-              <div className="col-lg-7 bw-animate-in">
-                <div className="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 border border-white border-opacity-25 text-white px-3 py-1 rounded-pill small mb-3">
-                  <span className="bw-live-dot" />
-                  <span>Express Doorstep Delivery Active in Pune</span>
-                </div>
-                <div className="mb-2">
-                  <span className="badge bg-bw-red fw-bold px-3 py-2 rounded-pill shadow-sm">
-                    {activeSlide.badge}
-                  </span>
-                </div>
-                <h1 className="display-4 mb-3">
-                  {activeSlide.title}
-                </h1>
-                <p className="lead opacity-90 mb-4" style={{ maxWidth: '580px' }}>
-                  {activeSlide.subtitle}
-                </p>
-                <div className="d-flex flex-wrap gap-3">
-                  <Link to={activeSlide.primaryCta.to} className="btn btn-bw-accent btn-lg px-4 shadow">
-                    {activeSlide.primaryCta.label} <ArrowRight size={18} className="ms-1" />
-                  </Link>
-                  <Link to={activeSlide.secondaryCta.to} className="btn btn-bw-primary btn-lg px-4 shadow">
-                    {activeSlide.secondaryCta.label}
-                  </Link>
-                  <Link to="/find-battery" className="btn btn-link text-bw-yellow text-decoration-none fw-semibold px-2 align-self-center">
-                    Find Compatible Battery &rarr;
-                  </Link>
-                </div>
+        <div className="container py-lg-4">
+          <div className="row align-items-center">
+            <div className="col-lg-7 bw-animate-in">
+              <div className="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 border border-white border-opacity-25 text-white px-3 py-1 rounded-pill small mb-3">
+                <span className="bw-live-dot" />
+                <span>Express Doorstep Delivery Active in Pune</span>
               </div>
-
-              <div className="col-lg-5 d-none d-lg-flex justify-content-center">
-                <div className="bw-glass-card p-4 text-center" style={{ maxWidth: '320px' }}>
-                  <AnimatedBatteryGraphic size={132} />
-                  <div className="mt-3 fw-bold fs-5 text-white">100% Charged &amp; Ready</div>
-                  <div className="small opacity-75 mb-3">Red-Core High-Cranking Power + Green Eco Longevity</div>
-                  <div className="d-flex justify-content-center gap-2">
-                    <span className="badge bg-bw-red px-2 py-1">45-Min Van</span>
-                    <span className="badge bg-bw-yellow px-2 py-1">Free Check</span>
-                  </div>
-                </div>
+              <div className="mb-2">
+                <span className="badge bg-bw-yellow text-bw-navy fw-bold px-3 py-2 rounded-pill">
+                  Pune&apos;s Trusted Battery &amp; Power Solutions Partner
+                </span>
               </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Hero Slider Controls */}
-        <div className="container position-relative">
-          <div className="d-flex justify-content-between align-items-center pb-3 pt-1" style={{ marginTop: '-56px', position: 'relative', zIndex: 6 }}>
-            <div className="d-flex align-items-center gap-2">
-              {HERO_SLIDES.map((s, idx) => (
-                <button
-                  key={s.title}
-                  type="button"
-                  onClick={() => setHeroIndex(idx)}
-                  className={`bw-slider-dot ${idx === heroIndex ? 'active' : ''}`}
-                  aria-label={`Go to slide ${idx + 1}`}
-                />
-              ))}
-            </div>
-            <div className="d-flex align-items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setHeroIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-                className="bw-slider-arrow"
-                aria-label="Previous hero slide"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length)}
-                className="bw-slider-arrow"
-                aria-label="Next hero slide"
-              >
-                <ChevronRight size={18} />
-              </button>
+              <h1 className="display-4 mb-3">
+                Powering Every Journey. Energising Every Home.
+              </h1>
+              <p className="lead opacity-90 mb-4" style={{ maxWidth: '580px' }}>
+                Your trusted destination for automotive batteries, inverter solutions and professional battery services in Pune.
+              </p>
+              <div className="d-flex flex-wrap gap-3">
+                <Link to="/shop" className="btn btn-bw-accent btn-lg px-4 shadow">
+                  Shop Batteries <ArrowRight size={18} className="ms-1" />
+                </Link>
+                <Link to="/book-service" className="btn btn-outline-light btn-lg px-4">
+                  Book Installation
+                </Link>
+                <Link to="/find-battery" className="btn btn-link text-bw-yellow text-decoration-none fw-semibold px-2 align-self-center">
+                  Find Compatible Battery &rarr;
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Live Pune Locality Ticker */}
-      <div className="bw-ticker-red-green py-2 fw-semibold small bw-marquee-wrap">
+      <div className="bg-bw-yellow text-bw-navy py-2 fw-semibold small bw-marquee-wrap">
         <div className="bw-marquee-track">
           <span>&#9889; Same-Day Doorstep Installation in Kothrud, Baner &amp; Wakad</span>
           <span>&#128663; Free Alternator &amp; Battery Health Check on Replacement</span>
@@ -301,8 +202,6 @@ export default function HomePage() {
       </section>
 
       {/* Promotional Product Banners */}
-      <BatteryShowcaseSlider />
-
       <section className="py-4">
         <div className="container">
           <div className="row g-4">
@@ -439,7 +338,7 @@ export default function HomePage() {
       <section
         className="bw-parallax py-5 text-white"
         style={{
-          backgroundImage: `linear-gradient(120deg, rgba(36, 4, 10, 0.85), rgba(13, 38, 24, 0.85)), url('/images/hero-batteries.jpg')`,
+          backgroundImage: `linear-gradient(rgba(7, 21, 41, 0.72), rgba(7, 21, 41, 0.82)), url('/images/hero-batteries.jpg')`,
         }}
       >
         <div className="container py-lg-4">
