@@ -515,8 +515,15 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 .admin-mobile-drawer {
   width: min(280px, 84vw);
   height: 100%;
-  overflow-y: auto;
+  overflow: hidden;
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.admin-sidebar-nav {
+  min-height: 0;
+  flex-wrap: nowrap !important;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .admin-shell .table td .form-select {

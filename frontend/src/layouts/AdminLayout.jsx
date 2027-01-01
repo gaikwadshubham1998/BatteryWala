@@ -112,7 +112,7 @@ export default function AdminLayout() {
             <BatteryCharging size={20} />
           </span>
           <div>
-            <div className="fw-bold font-heading">Admin Portal</div>
+            <div className="fw-bold font-heading text-white">Admin Portal</div>
             <div className="small opacity-75" style={{ fontSize: '11px' }}>Operations &amp; E-Commerce</div>
           </div>
         </div>
@@ -128,7 +128,7 @@ export default function AdminLayout() {
         )}
       </div>
 
-      <nav className="nav nav-pills flex-column gap-1 flex-grow-1 overflow-auto">
+      <nav className="nav nav-pills flex-column flex-nowrap gap-1 flex-grow-1 overflow-y-auto overflow-x-hidden admin-sidebar-nav">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
