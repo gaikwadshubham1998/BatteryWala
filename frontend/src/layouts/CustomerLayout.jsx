@@ -56,7 +56,7 @@ export default function CustomerLayout() {
     : '/contact';
 
   return (
-    <div className="d-flex flex-column min-vh-100">
+    <div className="d-flex flex-column min-vh-100 customer-shell-root">
       {/* Top Utility Bar */}
       <div className="bg-bw-navy text-white py-1 small d-none d-lg-block border-bottom border-secondary border-opacity-25">
         <div className="container d-flex justify-content-between align-items-center">
@@ -83,21 +83,21 @@ export default function CustomerLayout() {
 
       {/* Main Header */}
       <header className="sticky-top bg-white border-bottom shadow-sm">
-        <nav className="navbar navbar-expand-lg py-2 bw-navbar">
+        <nav className="navbar navbar-expand-xl py-2 bw-navbar">
           <div className="container">
-            <Link className="navbar-brand d-flex align-items-center gap-2 fw-bold text-bw-navy me-2 me-lg-4 min-w-0" to="/">
+            <Link className="navbar-brand d-flex align-items-center gap-2 fw-bold text-bw-navy me-2 me-xl-3 min-w-0" to="/">
               <img
                 src={settings.logo_url ? resolveAssetUrl(settings.logo_url) : '/images/logo.svg'}
                 alt={settings.business_name}
                 height="38"
-                className="flex-shrink-0"
+                className="flex-shrink-0 bw-navbar-logo"
               />
               <span className="font-heading fs-5 text-truncate" style={{ letterSpacing: '-0.02em' }}>
                 {settings.business_name || 'BatteryWala Pune'}
               </span>
             </Link>
 
-            <div className="d-flex align-items-center gap-2 d-lg-none flex-shrink-0">
+            <div className="d-flex align-items-center gap-2 d-xl-none flex-shrink-0">
               <Link to="/cart" className="btn btn-sm btn-light position-relative me-1">
                 <ShoppingCart size={18} />
                 {cart.itemCount > 0 && (
@@ -118,7 +118,7 @@ export default function CustomerLayout() {
             </div>
 
             <div className="collapse navbar-collapse" id="mainNav">
-              <ul className="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1 fw-medium text-lg-nowrap">
+              <ul className="navbar-nav mx-auto mb-2 mb-xl-0 gap-xl-1 fw-medium text-xl-nowrap">
                 <li className="nav-item">
                   <NavLink className="nav-link" to="/">Home</NavLink>
                 </li>
@@ -142,8 +142,8 @@ export default function CustomerLayout() {
                 </li>
               </ul>
 
-              <form onSubmit={handleSearch} className="d-flex w-100 w-lg-auto me-lg-2 my-2 my-lg-0 flex-shrink-0" role="search">
-                <div className="input-group input-group-sm bw-navbar-search">
+              <form onSubmit={handleSearch} className="d-flex bw-navbar-search-form me-xl-2 my-2 my-xl-0 flex-shrink-0" role="search">
+                <div className="input-group input-group-sm bw-navbar-search w-100">
                   <input
                     id="navbarSearch"
                     name="q"
@@ -159,11 +159,11 @@ export default function CustomerLayout() {
                 </div>
               </form>
 
-              <div className="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-2 mt-lg-0">
+              <div className="d-flex flex-column flex-xl-row align-items-stretch align-items-xl-center gap-2 mt-2 mt-xl-0 flex-shrink-0">
                 <Link to="/find-battery" className="btn btn-sm btn-bw-accent text-nowrap">
                   Find Your Battery
                 </Link>
-                <Link to="/cart" className="btn btn-sm btn-light position-relative d-none d-lg-inline-flex align-items-center">
+                <Link to="/cart" className="btn btn-sm btn-light position-relative d-none d-xl-inline-flex align-items-center">
                   <ShoppingCart size={18} />
                   {cart.itemCount > 0 && (
                     <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
@@ -176,7 +176,7 @@ export default function CustomerLayout() {
                   className="btn btn-sm btn-bw-outline d-inline-flex align-items-center justify-content-center gap-1"
                 >
                   <User size={15} />
-                  <span className="d-inline d-lg-none d-xl-inline">{isAuthenticated ? user?.fullName?.split(' ')[0] : 'Account'}</span>
+                  <span className="d-inline d-xl-none d-xxl-inline">{isAuthenticated ? user?.fullName?.split(' ')[0] : 'Account'}</span>
                 </Link>
               </div>
             </div>
