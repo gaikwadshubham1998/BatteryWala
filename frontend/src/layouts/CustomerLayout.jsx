@@ -118,7 +118,7 @@ export default function CustomerLayout() {
             </div>
 
             <div className="collapse navbar-collapse" id="mainNav">
-              <ul className="navbar-nav mx-auto mb-2 mb-xl-0 gap-xl-1 fw-medium text-xl-nowrap">
+              <ul className="navbar-nav mx-auto mb-2 mb-xl-0 gap-xl-1 fw-medium">
                 <li className="nav-item">
                   <NavLink className="nav-link" to="/">Home</NavLink>
                 </li>

@@ -69,17 +69,18 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 @media (min-width: 1200px) {
   .bw-navbar-search-form {
-    width: 175px;
+    width: 165px;
   }
   .bw-navbar .nav-link {
-    font-size: 0.86rem;
-    padding: 0.45rem 0.55rem !important;
+    font-size: 0.84rem;
+    padding: 0.45rem 0.5rem !important;
+    white-space: nowrap;
   }
   .bw-navbar .nav-link::after {
     content: '';
     position: absolute;
-    left: 0.55rem;
-    right: 0.55rem;
+    left: 0.5rem;
+    right: 0.5rem;
     bottom: 2px;
     height: 2.5px;
     background-color: var(--bw-yellow);
@@ -95,7 +96,7 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 @media (min-width: 1400px) {
   .bw-navbar-search-form {
-    width: 210px;
+    width: 205px;
   }
   .bw-navbar .nav-link {
     font-size: 0.92rem;
